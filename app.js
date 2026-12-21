@@ -1,6 +1,166 @@
-const themeToggle = document.getElementById("themeToggle");
-themeToggle.addEventListener("click", () => {
-  document.body.classList.toggle("dark");
-  themeToggle.textContent = document.body.classList.contains("dark") ? "☼" : "◐";
+const surahs=[['الفاتحة',7],['البقرة',286],['آل عمران',200],['النساء',176],['المائدة',120],['الأنعام',165],['الأعراف',206],['الأنفال',75],['التوبة',129],['يونس',109],['هود',123],['يوسف',111],['الرعد',43],['إبراهيم',52],['الحجر',99],['النحل',128],['الإسراء',111],['الكهف',110],['مريم',98],['طه',135],['الأنبياء',112],['الحج',78],['المؤمنون',118],['النور',64],['الفرقان',77],['الشعراء',227],['النمل',93],['القصص',88],['العنكبوت',69],['الروم',60],['لقمان',34],['السجدة',30],['الأحزاب',73],['سبأ',54],['فاطر',45],['يس',83],['الصافات',182],['ص',88],['الزمر',75],['غافر',85],['فصلت',54],['الشورى',53],['الزخرف',89],['الدخان',59],['الجاثية',37],['الأحقاف',35],['محمد',38],['الفتح',29],['الحجرات',18],['ق',45],['الذاريات',60],['الطور',49],['النجم',62],['القمر',55],['الرحمن',78],['الواقعة',96],['الحديد',29],['المجادلة',22],['الحشر',24],['الممتحنة',13],['الصف',14],['الجمعة',11],['المنافقون',11],['التغابن',18],['الطلاق',12],['التحريم',12],['الملك',30],['القلم',52],['الحاقة',52],['المعارج',44],['نوح',28],['الجن',28],['المزمل',20],['المدثر',56],['القيامة',40],['الإنسان',31],['المرسلات',50],['النبأ',40],['النازعات',46],['عبس',42],['التكوير',29],['الانفطار',19],['المطففين',36],['الانشقاق',25],['البروج',22],['الطارق',17],['الأعلى',19],['الغاشية',26],['الفجر',30],['البلد',20],['الشمس',15],['الليل',21],['الضحى',11],['الشرح',8],['التين',8],['العلق',19],['القدر',5],['البينة',8],['الزلزلة',8],['العاديات',11],['القارعة',11],['التكاثر',8],['العصر',3],['الهمزة',9],['الفيل',5],['قريش',4],['الماعون',7],['الكوثر',3],['الكافرون',6],['النصر',3],['المسد',5],['الإخلاص',4],['الفلق',5],['الناس',6]];
+let current = 0;
+let quranRows = [];
+let filteredRows = null;
+const $ = id => document.getElementById(id);
+const list = $('surahList');
+const CSV_PATH = 'data/Quran_text.csv';
+const EXPECTED_AYAT = 6236;
+const LAST_READ_KEY = 'tasabbur_last_read_v2';
+
+function renderSurahs(filter = '') {
+  list.textContent = '';
+  surahs.forEach((s, i) => {
+    if (!s[0].includes(filter)) return;
+    const b = document.createElement('button');
+    b.className = 'surah-item' + (i === current ? ' active' : '');
+    b.type = 'button';
+    const name = document.createElement('span');
+    name.textContent = `${i + 1}. ${s[0]}`;
+    const count = document.createElement('span');
+    count.textContent = `${s[1]} آية`;
+    b.append(name, count);
+    b.addEventListener('click', () => selectSurah(i));
+    list.appendChild(b);
+  });
+}
+
+function parseCsvLine(line) {
+  const cells = [];
+  let value = '', quoted = false;
+  for (let i = 0; i < line.length; i++) {
+    const ch = line[i];
+    if (ch === '"' && quoted && line[i + 1] === '"') { value += '"'; i++; }
+    else if (ch === '"') quoted = !quoted;
+    else if (ch === ',' && !quoted) { cells.push(value); value = ''; }
+    else value += ch;
+  }
+  cells.push(value);
+  return cells;
+}
+
+function validateQuranRows(rows) {
+  if (rows.length !== EXPECTED_AYAT) throw new Error(`عدد الآيات في الملف ${rows.length} وليس ${EXPECTED_AYAT}.`);
+  let expectedSurah = 1, expectedAyah = 1;
+  for (const row of rows) {
+    if (row.sura !== expectedSurah || row.aya !== expectedAyah || !row.uthmani) {
+      throw new Error(`تعذر التحقق من تسلسل النص عند السورة ${expectedSurah} والآية ${expectedAyah}.`);
+    }
+    expectedAyah++;
+    if (expectedAyah > surahs[expectedSurah - 1][1]) {
+      expectedSurah++;
+      expectedAyah = 1;
+    }
+  }
+  if (expectedSurah !== 115 || expectedAyah !== 1) throw new Error('الملف لا يحتوي على تسلسل السور والآيات كاملًا.');
+}
+
+function renderCurrentSurah() {
+  const [name, total] = surahs[current];
+  $('surahTitle').textContent = filteredRows ? 'نتائج البحث' : name;
+  $('surahNote').textContent = filteredRows ? `عدد النتائج: ${filteredRows.length}` : `سورة ${name} — ${total} آية`;
+  $('readerMeta').textContent = filteredRows ? 'بحث في النص القرآني المحمّل' : `السورة ${current + 1} من 114 · رواية حفص عن عاصم`;
+  const container = $('ayahContainer');
+  container.textContent = '';
+  if (!quranRows.length) {
+    const note = document.createElement('p');
+    note.className = 'source-note';
+    note.textContent = 'النص غير متاح حتى تثبيت الحزمة الرسمية والتحقق منها.';
+    container.appendChild(note);
+    return;
+  }
+  const rows = filteredRows || quranRows.filter(r => r.sura === current + 1);
+  if (!rows.length) {
+    const empty = document.createElement('p');
+    empty.textContent = 'لا توجد نتائج مطابقة.';
+    container.appendChild(empty);
+    return;
+  }
+  rows.forEach(row => {
+    const span = document.createElement('span');
+    span.className = 'ayah-unit';
+    span.dir = 'rtl';
+    span.textContent = `${row.uthmani} ﴿${row.aya}﴾ `;
+    container.appendChild(span);
+  });
+}
+
+function selectSurah(i) {
+  current = (i + surahs.length) % surahs.length;
+  filteredRows = null;
+  $('ayahSearch').value = '';
+  renderSurahs($('surahFilter').value.trim());
+  renderCurrentSurah();
+}
+
+async function loadQuranText() {
+  const status = $('quranSourceStatus');
+  try {
+    const response = await fetch(CSV_PATH, { cache: 'no-store' });
+    if (!response.ok) throw new Error('ملف النص غير موجود داخل مجلد data.');
+    const csv = (await response.text()).replace(/^\uFEFF/, '');
+    const lines = csv.split(/\r?\n/).filter(line => line.trim());
+    const headers = parseCsvLine(lines.shift()).map(x => x.trim().toLowerCase());
+    const idIndex = headers.indexOf('id'), suraIndex = headers.indexOf('sura');
+    const ayaIndex = headers.indexOf('aya'), textIndex = headers.indexOf('uthmani');
+    if ([idIndex, suraIndex, ayaIndex, textIndex].some(i => i < 0)) throw new Error('أعمدة ملف CSV لا تطابق الصيغة المطلوبة.');
+    quranRows = lines.map(line => {
+      const cells = parseCsvLine(line);
+      return { id: Number(cells[idIndex]), sura: Number(cells[suraIndex]), aya: Number(cells[ayaIndex]), uthmani: cells[textIndex] || '' };
+    });
+    validateQuranRows(quranRows);
+    status.textContent = 'تم تحميل الملف واجتاز فحص العدد والتسلسل';
+    status.classList.add('source-ok');
+    $('ayahSearch').disabled = false;
+    renderCurrentSurah();
+  } catch (error) {
+    status.textContent = 'النص غير مثبت — لم يتم عرض آيات';
+    status.title = error.message;
+    $('ayahContainer').textContent = error.message + ' أضف Quran_text.csv داخل مجلد data بعد الحصول عليه من الحزمة الموثوقة.';
+  }
+}
+
+renderSurahs();
+$('surahFilter').addEventListener('input', e => renderSurahs(e.target.value.trim()));
+$('prevSurah').addEventListener('click', () => selectSurah(current - 1));
+$('nextSurah').addEventListener('click', () => selectSurah(current + 1));
+$('saveSurah').addEventListener('click', () => {
+  const bookmark = { surah: current + 1, name: surahs[current][0], savedAt: new Date().toISOString() };
+  localStorage.setItem(LAST_READ_KEY, JSON.stringify(bookmark));
+  $('saveSurah').textContent = '✓ تم حفظ موضع السورة على هذا الجهاز';
 });
-document.getElementById("year").textContent = new Date().getFullYear();
+$('resumeReading').addEventListener('click', () => {
+  try {
+    const bookmark = JSON.parse(localStorage.getItem(LAST_READ_KEY) || 'null');
+    if (!bookmark || !Number.isInteger(bookmark.surah) || bookmark.surah < 1 || bookmark.surah > 114) {
+      $('quranSourceStatus').textContent = 'لا يوجد موضع قراءة محفوظ على هذا الجهاز.';
+      return;
+    }
+    selectSurah(bookmark.surah - 1);
+  } catch { $('quranSourceStatus').textContent = 'تعذر قراءة موضع الحفظ.'; }
+});
+$('ayahSearch').addEventListener('input', e => {
+  const query = e.target.value.trim();
+  if (!query) { filteredRows = null; renderCurrentSurah(); return; }
+  filteredRows = quranRows.filter(row => row.uthmani.includes(query));
+  $('surahTitle').textContent = 'نتائج البحث';
+  $('surahNote').textContent = `عدد النتائج: ${filteredRows.length}`;
+  $('readerMeta').textContent = 'بحث في النص القرآني المحمّل';
+  renderCurrentSurah();
+});
+$('theme').addEventListener('click', () => document.body.classList.toggle('night'));
+$('menu').addEventListener('click', () => $('nav').classList.toggle('open'));
+document.querySelectorAll('nav a').forEach(a => a.addEventListener('click', () => $('nav').classList.remove('open')));
+const searchable = [['القرآن الكريم','#quran'],['السنة النبوية','#hadith'],['الأذكار والأدعية','#adhkar'],['تعلّم الإسلام','#learn'],['المكتبة الإسلامية','#library'],['أبواب الخير','#good'],['عن تَصَبُّر','#about']];
+const search = $('search'), results = $('searchResults');
+search.addEventListener('input', () => {
+  const q = search.value.trim(); results.textContent = '';
+  if (!q) { results.classList.remove('show'); return; }
+  const hits = searchable.filter(x => x[0].includes(q));
+  hits.forEach(x => { const a = document.createElement('a'); a.href = x[1]; a.textContent = x[0]; a.addEventListener('click', () => results.classList.remove('show')); results.appendChild(a); });
+  if (!hits.length) { const p = document.createElement('div'); p.textContent = 'لا توجد نتيجة في أقسام النسخة الحالية.'; p.style.padding = '12px'; results.appendChild(p); }
+  results.classList.add('show');
+});
+search.addEventListener('keydown', e => { if (e.key === 'Enter') { const first = results.querySelector('a'); if (first) location.hash = first.getAttribute('href'); } });
+document.querySelectorAll('.pill').forEach(b => b.addEventListener('click', () => { document.querySelectorAll('.pill').forEach(x => x.classList.remove('active')); b.classList.add('active'); }));
+loadQuranText();
