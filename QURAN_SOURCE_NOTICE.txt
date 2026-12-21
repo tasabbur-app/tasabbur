@@ -1,0 +1,18 @@
+TASABBUR — Quran text and font source notice
+
+Installed files:
+- data/Quran_text.csv
+- assets/Hafs_20.woff2
+- assets/Hafs_20.ttf
+
+Source package: Hafs_20.zip, obtained from QuranEnc.com developer documentation:
+https://quranenc.com/en/home/api/
+
+The QuranEnc documentation describes this package as containing:
+- Uthmanic Hafs font v20 from the King Fahd Glorious Quran Printing Complex (KFGQPC)
+- Matching Uthmanic Hafs Quran text, one row per ayah (6,236 rows)
+- CSV columns: id, sura, aya, uthmani
+
+The text and font files in this installation package are copied unchanged from the uploaded Hafs_20.zip.
+Do not edit, normalize, retype, or alter the Quran text or font files.
+Keep this notice with the project and verify the source's current guidance before future redistribution.
