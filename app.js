@@ -595,6 +595,55 @@ function readPrayerLocation(){
  }catch(error){}
  return false;
 }
+let qiblaBearing = null;
+let compassHeading = null;
+let compassListening = false;
+
+function renderQiblaCompass() {
+ const needle=$('qiblaNeedle');
+ if(!needle||qiblaBearing===null)return;
+ const angle=(qiblaBearing-(compassHeading??0)+360)%360;
+ needle.style.transform='rotate('+angle+'deg)';
+}
+
+function handleAbsoluteCompass(event) {
+ let heading=null;
+ if(typeof event.webkitCompassHeading==='number'&&Number.isFinite(event.webkitCompassHeading)){
+  heading=event.webkitCompassHeading;
+ }else if(event.absolute===true&&typeof event.alpha==='number'&&Number.isFinite(event.alpha)){
+  heading=(360-event.alpha+360)%360;
+ }
+ if(heading===null)return;
+ compassHeading=heading;
+ renderQiblaCompass();
+ $('qiblaCompassStatus').textContent='تم تفعيل مستشعر اتجاه الهاتف.';
+}
+
+async function enableQiblaCompass() {
+ const status=$('qiblaCompassStatus');
+ const button=$('qiblaCompassEnable');
+ if(compassListening){status.textContent='مستشعر اتجاه الهاتف مفعّل بالفعل.';return;}
+ try{
+  if(typeof DeviceOrientationEvent==='undefined'){
+   status.textContent='هذا الجهاز أو المتصفح لا يدعم مستشعر الاتجاه؛ السهم يعرض اتجاه القبلة الثابت.';
+   return;
+  }
+  if(typeof DeviceOrientationEvent.requestPermission==='function'){
+   const permission=await DeviceOrientationEvent.requestPermission();
+   if(permission!=='granted'){status.textContent='لم يتم السماح باستخدام مستشعر الاتجاه. سيظل اتجاه القبلة الثابت ظاهرًا.';return;}
+  }
+  window.addEventListener('deviceorientationabsolute',handleAbsoluteCompass,true);
+  window.addEventListener('deviceorientation',handleAbsoluteCompass,true);
+  compassListening=true;
+  status.textContent='في انتظار قراءة مستشعر اتجاه الهاتف…';
+  button.textContent='إعادة تفعيل بوصلة الهاتف';
+ }catch(error){
+  status.textContent='تعذر تشغيل مستشعر الهاتف؛ يمكنك الاعتماد على زاوية القبلة الثابتة.';
+ }
+}
+
+$('qiblaCompassEnable')?.addEventListener('click',enableQiblaCompass);
+
 async function fetchPrayerDay(city,country,method,date){
  const url='https://api.aladhan.com/v1/timingsByCity/'+date+'?city='+encodeURIComponent(city)+'&country='+encodeURIComponent(country)+'&method='+method;
  const response=await fetch(url);if(!response.ok)throw new Error('Prayer API unavailable');
@@ -626,7 +675,7 @@ async function loadPrayerTimes(){
   setPrayerStatus('المواقيت حسب: '+city+'، '+country+' · '+tz+' — طريقة الحساب رقم '+method+'.');
   if(data.meta?.latitude&&data.meta?.longitude){
    const q=await fetch('https://api.aladhan.com/v1/qibla/'+data.meta.latitude+'/'+data.meta.longitude);
-   const qd=await q.json();if(qd.code===200&&qd.data?.direction!==undefined)$('qiblaDirection').textContent=Number(qd.data.direction).toFixed(1)+'° من الشمال';
+   const qd=await q.json();if(qd.code===200&&qd.data?.direction!==undefined){qiblaBearing=Number(qd.data.direction);$('qiblaDirection').textContent=qiblaBearing.toFixed(1)+'° من الشمال';renderQiblaCompass();}
    $('qiblaNote').textContent='زاوية القبلة من الشمال وفق إحداثيات '+city+'.';
   }
  }catch(error){setPrayerStatus('تعذر تحميل المواقيت الآن. تحقق من اسم المدينة والدولة أو حاول مرة أخرى.');$('prayerTimes').textContent='لم تصل بيانات مواقيت الصلاة.';}
