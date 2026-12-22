@@ -1,0 +1,21 @@
+{
+  "id": "./",
+  "name": "تَصَبُّر | منصة العلم النافع",
+  "short_name": "تَصَبُّر",
+  "description": "منصة إسلامية معرفية للقرآن والسنة والأذكار والعلم النافع.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./#home",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f7f5ef",
+  "theme_color": "#102f29",
+  "icons": [
+    {
+      "src": "icons/tasabbur-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
