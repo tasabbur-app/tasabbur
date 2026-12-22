@@ -31,3 +31,27 @@ body.night .reader-toolbar input,body.night .reader-toolbar button{background:#1
 body.night .adhkar-card{background:var(--paper)}
 body.night .adhkar-text{color:#e2d1a9}
 @media(max-width:680px){.adhkar-list{grid-template-columns:1fr}.adhkar-card{padding:19px}.adhkar-text{font-size:20px}}
+
+/* Hadith collection */
+.hadith-tools{display:grid;gap:14px;margin:26px 0 20px}
+.hadith-tools>input{width:100%;max-width:620px;padding:13px 16px;border:1px solid var(--line);border-radius:9px;background:var(--paper);font:13px Cairo;color:var(--ink)}
+.hadith-filters{display:flex;gap:8px;flex-wrap:wrap}
+.hadith-filter{border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:22px;padding:8px 15px;font:11px Cairo;cursor:pointer}
+.hadith-filter.active{background:var(--green);border-color:var(--green);color:#fff}
+.hadith-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.hadith-card{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:22px;box-shadow:var(--shadow)}
+.hadith-card-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.hadith-grade{background:#e8eee7;color:#315442;border-radius:18px;padding:4px 11px;font-size:10px;font-weight:700}
+.hadith-number{font-size:10px;color:var(--muted)}
+.hadith-card h3{font-size:17px;margin:0 0 10px}
+.hadith-text{font:22px/2.1 Amiri,serif;color:var(--green);margin:12px 0 18px}
+.hadith-meta{font-size:11px;color:var(--muted);line-height:1.8;margin:5px 0}
+.hadith-meaning{border-right:3px solid var(--gold);background:var(--soft);padding:10px 13px;margin:16px 0;border-radius:5px}
+.hadith-meaning strong{font-size:11px}
+.hadith-meaning p{font-size:12px;line-height:1.9;margin:5px 0 0}
+.hadith-card>a{font-size:11px;color:var(--green2);text-decoration:underline}
+.hadith-note,.hadith-empty{font-size:11px;line-height:1.9;color:var(--muted);margin-top:18px}
+body.night .hadith-card,body.night .hadith-tools>input,body.night .hadith-filter{background:var(--paper);color:var(--ink)}
+body.night .hadith-text{color:#e2d1a9}
+body.night .hadith-filter.active{background:var(--gold);color:#1c302b}
+@media(max-width:760px){.hadith-list{grid-template-columns:1fr}.hadith-card{padding:18px}.hadith-text{font-size:20px}}
