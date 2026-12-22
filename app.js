@@ -555,10 +555,30 @@ function updatePrayerCountdown(){
  $('nextPrayerName').textContent=upcoming.name;
  $('nextPrayerCountdown').textContent='متبقي '+[hours,minutes,seconds].map(v=>String(v).padStart(2,'0')).join(':');
 }
+const PRAYER_LOCATION_KEY='tasabbur-prayer-location-v1';
+function savePrayerLocation(){
+ const city=$('prayerCity')?.value.trim(),country=$('prayerCountry')?.value.trim();
+ if(!city||!country)return false;
+ prayerLocation.city=city;prayerLocation.country=country;
+ try{localStorage.setItem(PRAYER_LOCATION_KEY,JSON.stringify({city,country,countryCode:prayerLocation.countryCode||'',method:prayerLocation.method||3}));}catch(error){}
+ return true;
+}
+function readPrayerLocation(){
+ try{
+  const saved=JSON.parse(localStorage.getItem(PRAYER_LOCATION_KEY)||'null');
+  if(saved&&typeof saved.city==='string'&&saved.city.trim()&&typeof saved.country==='string'&&saved.country.trim()){
+   prayerLocation={city:saved.city.trim(),country:saved.country.trim(),countryCode:saved.countryCode||'',method:Number(saved.method)||3};
+   $('prayerCity').value=prayerLocation.city;$('prayerCountry').value=prayerLocation.country;
+   return true;
+  }
+ }catch(error){}
+ return false;
+}
 async function loadPrayerTimes(){
  const city=$('prayerCity')?.value.trim(),country=$('prayerCountry')?.value.trim();
  if(!city||!country){setPrayerStatus('اكتب اسم المدينة والدولة لعرض المواقيت.');return;}
  prayerLocation.city=city;prayerLocation.country=country;
+ savePrayerLocation();
  setPrayerStatus('جارٍ تحديث المواقيت…');
  try{
   const date=localDateForApi();
@@ -592,6 +612,11 @@ async function loadPrayerTimes(){
 }
 $('prayerRefresh')?.addEventListener('click',loadPrayerTimes);
 async function detectVisitorPrayerLocation(){
+ if(readPrayerLocation()){
+  setPrayerStatus('تم استرجاع مدينتك المحفوظة: '+prayerLocation.city+'، '+prayerLocation.country+'.');
+  await loadPrayerTimes();
+  return;
+ }
  try{
   const response=await fetch('https://ipapi.co/json/');if(!response.ok)throw new Error('Location lookup failed');
   const info=await response.json();
