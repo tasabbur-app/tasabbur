@@ -306,26 +306,58 @@ renderHadith();
 
 const adhkarData = {
  morning: [
-  {title:'دعاء الصباح',text:'اللهم بك أصبحنا، وبك أمسينا، وبك نحيا، وبك نموت، وإليك النشور.',count:'مرة واحدة',source:'رياض الصالحين 1453 — نقلاً عن أبي داود والترمذي، وقال الترمذي: حديث حسن.',url:'https://sunnah.com/riyadussalihin/15/46'},
-  {title:'سور الإخلاص والمعوذتين',text:'يُقرأ: سورة الإخلاص، وسورة الفلق، وسورة الناس؛ ثلاث مرات.',count:'٣ مرات لكل سورة',source:'سنن أبي داود 5082 — حسّنه الألباني.',url:'https://sunnah.com/abudawud/43/310'}
+  {title:'دعاء الصباح',text:'اللهم بك أصبحنا، وبك أمسينا، وبك نحيا، وبك نموت، وإليك النشور.',count:'مرة واحدة',target:1,source:'رياض الصالحين 1453 — نقلاً عن أبي داود والترمذي، وقال الترمذي: حديث حسن.',url:'https://sunnah.com/riyadussalihin/15/46'},
+  {title:'سور الإخلاص والمعوذتين',text:'يُقرأ: سورة الإخلاص، وسورة الفلق، وسورة الناس؛ ثلاث مرات.',count:'٣ مرات لكل سورة',target:3,source:'سنن أبي داود 5082 — حسّنه الألباني.',url:'https://sunnah.com/abudawud/43/310'}
  ],
  evening: [
-  {title:'دعاء المساء',text:'اللهم بك أمسينا، وبك نحيا، وبك نموت، وإليك المصير.',count:'مرة واحدة',source:'رياض الصالحين 1453 — نقلاً عن أبي داود والترمذي، وقال الترمذي: حديث حسن.',url:'https://sunnah.com/riyadussalihin:1453'},
-  {title:'سور الإخلاص والمعوذتين',text:'يُقرأ: سورة الإخلاص، وسورة الفلق، وسورة الناس؛ ثلاث مرات.',count:'٣ مرات لكل سورة',source:'سنن أبي داود 5082 — حسّنه الألباني.',url:'https://sunnah.com/abudawud/43/310'}
+  {title:'دعاء المساء',text:'اللهم بك أمسينا، وبك نحيا، وبك نموت، وإليك المصير.',count:'مرة واحدة',target:1,source:'رياض الصالحين 1453 — نقلاً عن أبي داود والترمذي، وقال الترمذي: حديث حسن.',url:'https://sunnah.com/riyadussalihin:1453'},
+  {title:'سور الإخلاص والمعوذتين',text:'يُقرأ: سورة الإخلاص، وسورة الفلق، وسورة الناس؛ ثلاث مرات.',count:'٣ مرات لكل سورة',target:3,source:'سنن أبي داود 5082 — حسّنه الألباني.',url:'https://sunnah.com/abudawud/43/310'}
  ]
 };
+const adhkarProgress = {};
+function adhkarProgressKey(kind,index){
+ const today=new Date(); const date=[today.getFullYear(),String(today.getMonth()+1).padStart(2,'0'),String(today.getDate()).padStart(2,'0')].join('-');
+ return 'tasabbur_adhkar_'+date+'_'+kind+'_'+index;
+}
+function getAdhkarCount(kind,index){
+ const key=adhkarProgressKey(kind,index);
+ if(adhkarProgress[key]!==undefined)return adhkarProgress[key];
+ try{return adhkarProgress[key]=Math.min(Number(localStorage.getItem(key))||0,adhkarData[kind][index].target);}
+ catch{return adhkarProgress[key]=0;}
+}
+function setAdhkarCount(kind,index,value){
+ const key=adhkarProgressKey(kind,index);
+ adhkarProgress[key]=value;
+ try{localStorage.setItem(key,String(value));}catch{}
+}
 function renderAdhkar(kind='morning') {
  const host=$('adhkarList');
  if(!host) return;
  host.textContent='';
- adhkarData[kind].forEach(item=>{
+ adhkarData[kind].forEach((item,index)=>{
   const card=document.createElement('article'); card.className='adhkar-card';
   const heading=document.createElement('h3'); heading.textContent=item.title;
   const body=document.createElement('p'); body.className='adhkar-text'; body.textContent=item.text;
-  const count=document.createElement('span'); count.className='adhkar-count'; count.textContent=item.count;
+  const count=document.createElement('span'); count.className='adhkar-count'; count.textContent='المطلوب: '+item.count;
+  const progress=document.createElement('p'); progress.className='adhkar-progress-text';
+  const bar=document.createElement('span'); bar.className='adhkar-progress';
+  const fill=document.createElement('i'); bar.append(fill);
+  const actions=document.createElement('div'); actions.className='adhkar-actions';
+  const add=document.createElement('button'); add.type='button'; add.className='adhkar-add';
+  const reset=document.createElement('button'); reset.type='button'; reset.className='adhkar-reset'; reset.textContent='إعادة ضبط';
+  const update=()=>{
+   const done=getAdhkarCount(kind,index);
+   progress.textContent='تم إنجازه: '+done+' / '+item.target;
+   fill.style.width=(done/item.target*100)+'%';
+   add.textContent=done>=item.target?'اكتمل الذكر ✓':'تسجيل تكرار ('+(done+1)+'/'+item.target+')';
+   add.disabled=done>=item.target;
+   card.classList.toggle('completed',done>=item.target);
+  };
+  add.addEventListener('click',()=>{setAdhkarCount(kind,index,Math.min(item.target,getAdhkarCount(kind,index)+1));update();});
+  reset.addEventListener('click',()=>{setAdhkarCount(kind,index,0);update();});
   const source=document.createElement('p'); source.className='adhkar-source'; source.textContent='المصدر: '+item.source;
   const link=document.createElement('a'); link.href=item.url; link.target='_blank'; link.rel='noopener noreferrer'; link.textContent='عرض المرجع الحديثي';
-  card.append(heading,body,count,source,link); host.append(card);
+  actions.append(add,reset); card.append(heading,body,count,progress,bar,actions,source,link); host.append(card); update();
  });
  document.querySelectorAll('[data-adhkar]').forEach(btn=>{
   const active=btn.dataset.adhkar===kind; btn.classList.toggle('active',active); btn.setAttribute('aria-pressed',String(active));
