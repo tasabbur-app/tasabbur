@@ -158,3 +158,21 @@ body.night .quran-bookmarks{background:#1c3027;border-color:#34473d}
 .quran-navigation select{min-width:125px;border:1px solid var(--line);border-radius:5px;padding:8px 10px;background:transparent;color:inherit;font:12px Cairo}
 body.night .quran-navigation{background:#1c3027;border-color:#34473d}
 @media(max-width:600px){.quran-navigation{justify-content:stretch}.quran-navigation label{width:100%}.quran-navigation select{flex:1;min-width:0}}
+
+/* Visitor-local prayer times */
+.prayer-panel{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:24px;box-shadow:var(--shadow)}
+.prayer-location{display:grid;grid-template-columns:1fr 1fr auto;gap:12px;align-items:end}
+.prayer-location label{display:block;font-size:11px;color:var(--muted);margin-bottom:6px}
+.prayer-location input{width:100%;padding:11px 13px;border:1px solid var(--line);border-radius:7px;background:transparent;color:var(--ink);font:13px Cairo}
+.prayer-location button{border:0;border-radius:7px;background:var(--green);color:#fff;padding:11px 18px;font:12px Cairo;cursor:pointer}
+.prayer-status{font-size:11px;color:var(--muted);margin:15px 0}
+.prayer-next{display:flex;align-items:center;gap:15px;flex-wrap:wrap;padding:17px 20px;background:var(--soft);border-radius:9px;margin:15px 0}
+.prayer-next small{color:var(--muted)}.prayer-next strong{font-size:19px;color:var(--green)}.prayer-next span{font-size:17px;font-weight:700;direction:ltr;color:var(--gold)}
+.prayer-times{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0}
+.prayer-time{display:flex;justify-content:space-between;align-items:center;padding:14px;background:var(--soft);border:1px solid var(--line);border-radius:8px;font-size:13px}
+.prayer-time strong{color:var(--green);direction:ltr}
+.qibla-card{display:flex;align-items:center;gap:14px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:17px}.qibla-card span{font-size:12px;color:var(--muted)}.qibla-card strong{font-size:21px;color:var(--green)}.qibla-card small{font-size:10px;color:var(--muted)}
+.prayer-disclaimer{font-size:10px;line-height:1.9;color:var(--muted);margin-top:13px}
+body.night .prayer-location input{color:var(--ink);border-color:var(--line)}
+body.night .prayer-next,body.night .prayer-time{background:#1c3027}
+@media(max-width:680px){.prayer-location{grid-template-columns:1fr}.prayer-times{grid-template-columns:1fr 1fr}.prayer-panel{padding:16px}.prayer-next{gap:10px}}

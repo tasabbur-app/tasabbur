@@ -526,3 +526,79 @@ document.querySelectorAll('[data-adhkar]').forEach(btn=>btn.addEventListener('cl
 renderAdhkar('morning');
 
 loadQuranText();
+
+
+/* Visitor-local prayer times: country/city inferred from approximate IP location, with manual override. */
+const prayerMethodByCountry={OM:8,EG:5,SA:4,AE:8,KW:9,QA:10,BH:8,JO:3,TR:13,GB:3,US:2,CA:2,PK:1,IN:1,BD:1,ID:11,MY:11};
+let prayerLocation={city:'',country:'',countryCode:'',method:3};
+let prayerSchedule=[];
+let prayerCountdownTimer=null;
+const prayerNames={Fajr:'الفجر',Sunrise:'الشروق',Dhuhr:'الظهر',Asr:'العصر',Maghrib:'المغرب',Isha:'العشاء'};
+function localDateForApi(){const d=new Date();return [String(d.getDate()).padStart(2,'0'),String(d.getMonth()+1).padStart(2,'0'),d.getFullYear()].join('-');}
+function cleanPrayerTime(value){return String(value||'').split(' ')[0].replace(/[()]/g,'').trim();}
+function setPrayerStatus(message){const el=$('prayerStatus');if(el)el.textContent=message;}
+function renderPrayerTimes(times){
+ const host=$('prayerTimes');if(!host)return;host.textContent='';
+ ['Fajr','Sunrise','Dhuhr','Asr','Maghrib','Isha'].forEach(key=>{
+  const item=document.createElement('div');item.className='prayer-time';
+  const name=document.createElement('span');name.textContent=prayerNames[key];
+  const time=document.createElement('strong');time.textContent=cleanPrayerTime(times[key])||'—';
+  item.append(name,time);host.append(item);
+ });
+}
+function updatePrayerCountdown(){
+ if(!prayerSchedule.length)return;
+ const now=new Date();let upcoming=prayerSchedule.find(p=>p.date>now);
+ if(!upcoming){const first=prayerSchedule[0];upcoming={...first,date:new Date(first.date.getTime()+86400000)};}
+ const diff=Math.max(0,upcoming.date-now);
+ const hours=Math.floor(diff/3600000),minutes=Math.floor(diff%3600000/60000),seconds=Math.floor(diff%60000/1000);
+ $('nextPrayerName').textContent=upcoming.name;
+ $('nextPrayerCountdown').textContent='متبقي '+[hours,minutes,seconds].map(v=>String(v).padStart(2,'0')).join(':');
+}
+async function loadPrayerTimes(){
+ const city=$('prayerCity')?.value.trim(),country=$('prayerCountry')?.value.trim();
+ if(!city||!country){setPrayerStatus('اكتب اسم المدينة والدولة لعرض المواقيت.');return;}
+ prayerLocation.city=city;prayerLocation.country=country;
+ setPrayerStatus('جارٍ تحديث المواقيت…');
+ try{
+  const date=localDateForApi();
+  const method=prayerLocation.method||3;
+  const url='https://api.aladhan.com/v1/timingsByCity/'+date+'?city='+encodeURIComponent(city)+'&country='+encodeURIComponent(country)+'&method='+method;
+  const response=await fetch(url);if(!response.ok)throw new Error('Prayer API unavailable');
+  const payload=await response.json();if(payload.code!==200||!payload.data?.timings)throw new Error('No prayer data');
+  const data=payload.data;renderPrayerTimes(data.timings);
+  const tz=data.meta?.timezone;
+  prayerSchedule=['Fajr','Dhuhr','Asr','Maghrib','Isha'].map(key=>{
+   const value=cleanPrayerTime(data.timings[key]);const parts=value.split(':').map(Number);
+   const dateObj=new Date();dateObj.setHours(parts[0]||0,parts[1]||0,0,0);
+   return {name:prayerNames[key],date:dateObj};
+  }).filter(p=>p.date>new Date());
+  if(!prayerSchedule.length){
+   const tomorrow=new Date(Date.now()+86400000);const d=[String(tomorrow.getDate()).padStart(2,'0'),String(tomorrow.getMonth()+1).padStart(2,'0'),tomorrow.getFullYear()].join('-');
+   const nextRes=await fetch('https://api.aladhan.com/v1/timingsByCity/'+d+'?city='+encodeURIComponent(city)+'&country='+encodeURIComponent(country)+'&method='+method);
+   const nextData=await nextRes.json();
+   if(nextData.code===200){const t=cleanPrayerTime(nextData.data.timings.Fajr).split(':').map(Number);const fajr=new Date();fajr.setDate(fajr.getDate()+1);fajr.setHours(t[0]||0,t[1]||0,0,0);prayerSchedule=[{name:'الفجر',date:fajr}];}
+  }
+  updatePrayerCountdown();if(prayerCountdownTimer)clearInterval(prayerCountdownTimer);prayerCountdownTimer=setInterval(updatePrayerCountdown,1000);
+  const loc=data.meta?.timezone?city+'، '+country+' · '+tz:city+'، '+country;
+  setPrayerStatus('المواقيت حسب: '+loc+' — طريقة الحساب رقم '+method+'.');
+  const coords=data.meta?.latitude+','+data.meta?.longitude;
+  if(data.meta?.latitude&&data.meta?.longitude){
+   const q=await fetch('https://api.aladhan.com/v1/qibla/'+data.meta.latitude+'/'+data.meta.longitude);
+   const qd=await q.json();if(qd.code===200&&qd.data?.direction!==undefined)$('qiblaDirection').textContent=Number(qd.data.direction).toFixed(1)+'° من الشمال';
+   $('qiblaNote').textContent='زاوية القبلة من الشمال وفق إحداثيات '+city+'.';
+  }
+ }catch(error){setPrayerStatus('تعذر تحميل المواقيت الآن. تحقق من اسم المدينة والدولة أو حاول مرة أخرى.');$('prayerTimes').textContent='لم تصل بيانات مواقيت الصلاة.';}
+}
+$('prayerRefresh')?.addEventListener('click',loadPrayerTimes);
+async function detectVisitorPrayerLocation(){
+ try{
+  const response=await fetch('https://ipapi.co/json/');if(!response.ok)throw new Error('Location lookup failed');
+  const info=await response.json();
+  const city=info.city||'',country=info.country_name||'',code=info.country_code||'';
+  if(city)$('prayerCity').value=city;if(country)$('prayerCountry').value=country;
+  prayerLocation.countryCode=code;prayerLocation.method=prayerMethodByCountry[code]||3;
+  if(city&&country)await loadPrayerTimes();else setPrayerStatus('لم نتمكن من تحديد المدينة تلقائياً؛ أدخل المدينة والدولة يدوياً.');
+ }catch(error){setPrayerStatus('تعذر تحديد الموقع تلقائياً؛ اكتب المدينة والدولة لعرض المواقيت.');}
+}
+detectVisitorPrayerLocation();
