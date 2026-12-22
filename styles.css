@@ -125,3 +125,15 @@ body.night .learning-tab.active{background:var(--gold);color:#1c302b}
 body.night .library-resource,body.night .library-controls>input,body.night .library-filter{background:var(--paper);color:var(--ink)}
 body.night .library-filter.active{background:var(--gold);color:#1c302b}
 @media(max-width:760px){.library-catalog{grid-template-columns:1fr}.library-resource{padding:18px}}
+
+/* Daily adhkar progress and counters */
+.adhkar-progress-text{font-size:12px;color:var(--muted);margin:12px 0 7px}
+.adhkar-progress{display:block;height:7px;border-radius:10px;background:var(--line);overflow:hidden;margin-bottom:15px}
+.adhkar-progress i{display:block;height:100%;width:0;background:var(--gold);transition:width .2s ease}
+.adhkar-actions{display:flex;gap:8px;flex-wrap:wrap}
+.adhkar-actions button{border:1px solid var(--line);border-radius:7px;padding:9px 14px;font:12px Cairo;cursor:pointer}
+.adhkar-add{background:var(--green);color:white;border-color:var(--green)!important}
+.adhkar-add:disabled{background:#587665;color:white;cursor:default}
+.adhkar-reset{background:transparent;color:var(--ink)}
+.adhkar-card.completed{border-color:var(--gold)}
+body.night .adhkar-reset{color:var(--ink)}
