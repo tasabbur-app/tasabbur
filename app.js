@@ -626,9 +626,12 @@ function renderQiblaCompass() {
 
 function handleAbsoluteCompass(event) {
  let heading=null;
+ // iOS Safari exposes a north-referenced heading through this property.
  if(typeof event.webkitCompassHeading==='number'&&Number.isFinite(event.webkitCompassHeading)){
   heading=event.webkitCompassHeading;
- }else if(event.absolute===true&&typeof event.alpha==='number'&&Number.isFinite(event.alpha)){
+ // The dedicated deviceorientationabsolute event is itself north-referenced
+ // in browsers that implement it, even if the absolute flag is omitted.
+ }else if((event.type==='deviceorientationabsolute'||event.absolute===true)&&typeof event.alpha==='number'&&Number.isFinite(event.alpha)){
   heading=(360-event.alpha+360)%360;
  }
  if(heading===null)return;
