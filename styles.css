@@ -152,3 +152,9 @@ body.night .adhkar-reset{color:var(--ink)}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 body.night .quran-bookmarks{background:#1c3027;border-color:#34473d}
 @media(max-width:600px){.bookmark-add{flex-direction:column}.bookmark-add button{width:100%}}
+
+.quran-navigation{max-width:760px;margin:14px auto;display:flex;align-items:center;justify-content:center;gap:9px;flex-wrap:wrap;padding:12px;background:var(--paper);border:1px solid var(--line);border-radius:8px}
+.quran-navigation label{font-size:11px;color:var(--muted)}
+.quran-navigation select{min-width:125px;border:1px solid var(--line);border-radius:5px;padding:8px 10px;background:transparent;color:inherit;font:12px Cairo}
+body.night .quran-navigation{background:#1c3027;border-color:#34473d}
+@media(max-width:600px){.quran-navigation{justify-content:stretch}.quran-navigation label{width:100%}.quran-navigation select{flex:1;min-width:0}}
