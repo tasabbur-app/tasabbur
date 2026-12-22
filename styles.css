@@ -140,3 +140,15 @@ body.night .library-filter.active{background:var(--gold);color:#1c302b}
 .adhkar-reset{background:transparent;color:var(--ink)}
 .adhkar-card.completed{border-color:var(--gold)}
 body.night .adhkar-reset{color:var(--ink)}
+
+.quran-bookmarks{max-width:760px;margin:18px auto 0;padding:18px;background:var(--paper);border:1px solid var(--line);border-radius:9px}
+.bookmarks-heading h3{margin:0 0 4px;font-size:16px}.bookmarks-heading p,.bookmarks-empty{margin:0 0 12px;color:var(--muted);font-size:11px}
+.bookmark-add{display:flex;gap:8px;margin:12px 0}.bookmark-add input{flex:1;min-width:0;border:1px solid var(--line);border-radius:5px;padding:9px 11px;font:12px Cairo;background:transparent;color:inherit}
+.bookmark-add button,.bookmark-remove{border:1px solid var(--line);border-radius:5px;padding:8px 12px;font:11px Cairo;cursor:pointer}
+.bookmark-add button{background:var(--green);color:white;border-color:var(--green)}
+.quran-bookmarks-list{display:grid;gap:7px}.quran-bookmark-item{display:flex;align-items:center;gap:8px;border-top:1px solid var(--line);padding-top:8px}
+.bookmark-open{flex:1;text-align:right;border:0;background:transparent;color:var(--green);font:12px Cairo;cursor:pointer;padding:5px}
+.bookmark-remove{background:transparent;color:#a04c43}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+body.night .quran-bookmarks{background:#1c3027;border-color:#34473d}
+@media(max-width:600px){.bookmark-add{flex-direction:column}.bookmark-add button{width:100%}}

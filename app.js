@@ -99,6 +99,59 @@ function renderCurrentSurah() {
   }
 }
 
+const MULTI_BOOKMARKS_KEY = 'tasabbur-quran-bookmarks-v1';
+
+function readMultipleBookmarks() {
+  try {
+    const value = JSON.parse(localStorage.getItem(MULTI_BOOKMARKS_KEY) || '[]');
+    return Array.isArray(value) ? value.filter(item => item && typeof item.id === 'string' && Number.isInteger(item.surah) && item.surah >= 1 && item.surah <= 114 && Number.isInteger(item.ayah) && item.ayah >= 1 && typeof item.name === 'string') : [];
+  } catch { return []; }
+}
+
+function renderMultipleBookmarks() {
+  const list = $('quranBookmarksList');
+  if (!list) return;
+  list.textContent = '';
+  const bookmarks = readMultipleBookmarks();
+  if (!bookmarks.length) {
+    const empty = document.createElement('p');
+    empty.className = 'bookmarks-empty';
+    empty.textContent = 'لا توجد علامات محفوظة حتى الآن.';
+    list.appendChild(empty);
+    return;
+  }
+  bookmarks.forEach(bookmark => {
+    const item = document.createElement('div');
+    item.className = 'quran-bookmark-item';
+    const open = document.createElement('button');
+    open.type = 'button';
+    open.className = 'bookmark-open';
+    open.textContent = bookmark.name + ' — سورة ' + (surahs[bookmark.surah - 1]?.[0] || bookmark.surah) + '، الآية ' + bookmark.ayah;
+    open.addEventListener('click', () => {
+      selectSurah(bookmark.surah - 1);
+      currentAya = bookmark.ayah;
+      const target = $('ayahContainer').querySelector('[data-ayah="' + bookmark.ayah + '"]');
+      if (target) {
+        target.classList.add('ayah-selected');
+        target.scrollIntoView({behavior:'smooth',block:'center'});
+        $('quranSourceStatus').textContent = 'تم فتح العلامة: ' + bookmark.name;
+      }
+    });
+    const remove = document.createElement('button');
+    remove.type = 'button';
+    remove.className = 'bookmark-remove';
+    remove.textContent = 'حذف';
+    remove.setAttribute('aria-label', 'حذف العلامة ' + bookmark.name);
+    remove.addEventListener('click', () => {
+      const updated = readMultipleBookmarks().filter(entry => entry.id !== bookmark.id);
+      localStorage.setItem(MULTI_BOOKMARKS_KEY, JSON.stringify(updated));
+      renderMultipleBookmarks();
+    });
+    item.append(open, remove);
+    list.appendChild(item);
+  });
+}
+
 function readQuranBookmark() {
   try {
     const value = JSON.parse(localStorage.getItem(LAST_READ_KEY) || 'null');
@@ -143,6 +196,7 @@ async function loadQuranText() {
 }
 
 renderSurahs();
+renderMultipleBookmarks();
 $('surahFilter').addEventListener('input', e => renderSurahs(e.target.value.trim()));
 $('prevSurah').addEventListener('click', () => selectSurah(current - 1));
 $('nextSurah').addEventListener('click', () => selectSurah(current + 1));
@@ -166,6 +220,23 @@ $('resumeReading').addEventListener('click', () => {
     $('saveSurah').textContent = '✓ آخر موضع: الآية ' + bookmark.ayah;
     $('quranSourceStatus').textContent = 'تم استئناف القراءة من سورة ' + bookmark.name + '، الآية ' + bookmark.ayah;
   }
+});
+$('addBookmark').addEventListener('click', () => {
+  if (!quranRows.length || filteredRows) {
+    $('quranSourceStatus').textContent = 'افتح سورة من الفهرس وحدد آية قبل إضافة علامة.';
+    return;
+  }
+  const name = $('bookmarkName').value.trim() || ('سورة ' + surahs[current][0] + ' — الآية ' + currentAya);
+  const bookmarks = readMultipleBookmarks();
+  if (bookmarks.length >= 50) {
+    $('quranSourceStatus').textContent = 'وصلت إلى الحد الأقصى: 50 علامة محفوظة.';
+    return;
+  }
+  bookmarks.unshift({id: String(Date.now()) + '-' + String(currentAya), name, surah: current + 1, ayah: currentAya, savedAt: new Date().toISOString()});
+  localStorage.setItem(MULTI_BOOKMARKS_KEY, JSON.stringify(bookmarks));
+  $('bookmarkName').value = '';
+  $('quranSourceStatus').textContent = 'تمت إضافة العلامة: ' + name;
+  renderMultipleBookmarks();
 });
 $('ayahSearch').addEventListener('input', e => {
   const query = e.target.value.trim();
