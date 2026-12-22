@@ -166,7 +166,7 @@ document.querySelectorAll('.pill').forEach(b => b.addEventListener('click', () =
 
 const adhkarData = {
  morning: [
-  {title:'دعاء الصباح',text:'اللهم بك أصبحنا، وبك أمسينا، وبك نحيا، وبك نموت، وإليك النشور.',count:'مرة واحدة',source:'رياض الصالحين 1453 — نقلاً عن أبي داود والترمذي، وقال الترمذي: حديث حسن.',url:'https://sunnah.com/riyadussalihin:1453'},
+  {title:'دعاء الصباح',text:'اللهم بك أصبحنا، وبك أمسينا، وبك نحيا، وبك نموت، وإليك النشور.',count:'مرة واحدة',source:'رياض الصالحين 1453 — نقلاً عن أبي داود والترمذي، وقال الترمذي: حديث حسن.',url:'https://sunnah.com/riyadussalihin/15/46'},
   {title:'سور الإخلاص والمعوذتين',text:'يُقرأ: سورة الإخلاص، وسورة الفلق، وسورة الناس؛ ثلاث مرات.',count:'٣ مرات لكل سورة',source:'سنن أبي داود 5082 — حسّنه الألباني.',url:'https://sunnah.com/abudawud/43/310'}
  ],
  evening: [
