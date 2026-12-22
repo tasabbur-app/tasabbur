@@ -164,6 +164,44 @@ search.addEventListener('input', () => {
 search.addEventListener('keydown', e => { if (e.key === 'Enter') { const first = results.querySelector('a'); if (first) location.hash = first.getAttribute('href'); } });
 document.querySelectorAll('.pill').forEach(b => b.addEventListener('click', () => { document.querySelectorAll('.pill').forEach(x => x.classList.remove('active')); b.classList.add('active'); }));
 
+
+const hadithEntries = [
+ {id:'bukhari-1',category:'faith',title:'الأعمال بالنيات',text:'إِنَّمَا الأَعْمَالُ بِالنِّيَّاتِ، وَإِنَّمَا لِكُلِّ امْرِئٍ مَا نَوَى، فَمَنْ كَانَتْ هِجْرَتُهُ إِلَى دُنْيَا يُصِيبُهَا أَوْ إِلَى امْرَأَةٍ يَنْكِحُهَا فَهِجْرَتُهُ إِلَى مَا هَاجَرَ إِلَيْهِ.',narrator:'عمر بن الخطاب رضي الله عنه',source:'صحيح البخاري، كتاب بدء الوحي، حديث 1',grade:'صحيح',url:'https://sunnah.com/bukhari/1/1',meaning:'يبين الحديث أن قيمة العمل وثوابه مرتبطان بالنية، وأن على المسلم أن يخلص قصده لله.'},
+ {id:'bukhari-6018',category:'manners',title:'الكلمة الطيبة وحفظ حق الجار',text:'مَنْ كَانَ يُؤْمِنُ بِاللَّهِ وَالْيَوْمِ الآخِرِ فَلَا يُؤْذِ جَارَهُ، وَمَنْ كَانَ يُؤْمِنُ بِاللَّهِ وَالْيَوْمِ الآخِرِ فَلْيُكْرِمْ ضَيْفَهُ، وَمَنْ كَانَ يُؤْمِنُ بِاللَّهِ وَالْيَوْمِ الآخِرِ فَلْيَقُلْ خَيْرًا أَوْ لِيَصْمُتْ.',narrator:'أبو هريرة رضي الله عنه',source:'صحيح البخاري، كتاب الأدب، حديث 6018',grade:'صحيح',url:'https://sunnah.com/bukhari:6018',meaning:'يجمع الحديث ثلاثًا من مكارم الأخلاق: عدم إيذاء الجار، وإكرام الضيف، وانتقاء الكلام النافع.'},
+ {id:'muslim-2564c',category:'heart',title:'العبرة بالقلوب والأعمال',text:'إِنَّ اللَّهَ لَا يَنْظُرُ إِلَى صُوَرِكُمْ وَأَمْوَالِكُمْ، وَلَكِنْ يَنْظُرُ إِلَى قُلُوبِكُمْ وَأَعْمَالِكُمْ.',narrator:'أبو هريرة رضي الله عنه',source:'صحيح مسلم، كتاب البر والصلة والآداب، حديث 2564c',grade:'صحيح',url:'https://sunnah.com/muslim/45/42',meaning:'يوجه الحديث إلى العناية بصلاح القلب والعمل، لا الاغترار بالمظهر أو المال.'}
+];
+let activeHadithFilter='all';
+function renderHadith(){
+ const host=$('hadithList'); if(!host) return;
+ const q=($('hadithSearch')?.value||'').trim().toLocaleLowerCase('ar');
+ const rows=hadithEntries.filter(h=>(activeHadithFilter==='all'||h.category===activeHadithFilter)&&[h.title,h.text,h.narrator,h.source,h.meaning].some(v=>v.toLocaleLowerCase('ar').includes(q)));
+ host.textContent='';
+ if(!rows.length){const p=document.createElement('p');p.className='hadith-empty';p.textContent='لا توجد أحاديث مطابقة لبحثك في هذه المجموعة.';host.append(p);return;}
+ rows.forEach((h,i)=>{
+  const card=document.createElement('article');card.className='hadith-card';
+  const top=document.createElement('div');top.className='hadith-card-top';
+  const tag=document.createElement('span');tag.className='hadith-grade';tag.textContent=h.grade;
+  const num=document.createElement('span');num.className='hadith-number';num.textContent='حديث '+String(i+1).padStart(2,'0');
+  top.append(tag,num);
+  const title=document.createElement('h3');title.textContent=h.title;
+  const text=document.createElement('p');text.className='hadith-text';text.dir='rtl';text.textContent='«'+h.text+'»';
+  const narrator=document.createElement('p');narrator.className='hadith-meta';narrator.textContent='الراوي: '+h.narrator;
+  const source=document.createElement('p');source.className='hadith-meta';source.textContent='المصدر: '+h.source;
+  const meaning=document.createElement('div');meaning.className='hadith-meaning';
+  const label=document.createElement('strong');label.textContent='المعنى الإجمالي';
+  const desc=document.createElement('p');desc.textContent=h.meaning;meaning.append(label,desc);
+  const link=document.createElement('a');link.href=h.url;link.target='_blank';link.rel='noopener noreferrer';link.textContent='تحقق من نص الحديث في المصدر ↗';
+  card.append(top,title,text,narrator,source,meaning,link);host.append(card);
+ });
+}
+$('hadithSearch')?.addEventListener('input',renderHadith);
+document.querySelectorAll('[data-hadith-filter]').forEach(btn=>btn.addEventListener('click',()=>{
+ activeHadithFilter=btn.dataset.hadithFilter;
+ document.querySelectorAll('[data-hadith-filter]').forEach(x=>{const active=x===btn;x.classList.toggle('active',active);x.setAttribute('aria-pressed',String(active));});
+ renderHadith();
+}));
+renderHadith();
+
 const adhkarData = {
  morning: [
   {title:'دعاء الصباح',text:'اللهم بك أصبحنا، وبك أمسينا، وبك نحيا، وبك نموت، وإليك النشور.',count:'مرة واحدة',source:'رياض الصالحين 1453 — نقلاً عن أبي داود والترمذي، وقال الترمذي: حديث حسن.',url:'https://sunnah.com/riyadussalihin/15/46'},
