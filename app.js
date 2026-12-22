@@ -165,6 +165,72 @@ search.addEventListener('keydown', e => { if (e.key === 'Enter') { const first =
 document.querySelectorAll('.pill').forEach(b => b.addEventListener('click', () => { document.querySelectorAll('.pill').forEach(x => x.classList.remove('active')); b.classList.add('active'); }));
 
 
+
+const learningTracks = {
+ belief:{lessons:[
+  {title:'أركان الإسلام الخمسة',summary:'الإسلام يقوم على الشهادتين، وإقامة الصلاة، وإيتاء الزكاة، وصوم رمضان، وحج البيت لمن استطاع إليه سبيلاً. تعرّف إلى معنى كل ركن ومكانته في حياة المسلم.',source:'صحيح البخاري، حديث 8؛ صحيح مسلم، حديث 16',url:'https://sunnah.com/bukhari:8'},
+  {title:'أركان الإيمان الستة',summary:'الإيمان بالله وملائكته وكتبه ورسله واليوم الآخر والقدر خيره وشره. هذا أصل جامع لفهم ما يؤمن به المسلم.',source:'صحيح مسلم، حديث 8 — حديث جبريل',url:'https://sunnah.com/muslim:8a'},
+  {title:'الإحسان ومراقبة الله',summary:'الإحسان أن تعبد الله على استحضار مراقبته، فتجتهد في إخلاص العمل وإتقانه.',source:'صحيح مسلم، حديث 8 — حديث جبريل',url:'https://sunnah.com/muslim:8a'}
+ ],quiz:{q:'كم عدد أركان الإيمان؟',a:['خمسة','ستة','سبعة'],correct:1,why:'أركان الإيمان ستة، كما وردت في حديث جبريل في صحيح مسلم.'}},
+ worship:{lessons:[
+  {title:'الطهارة مدخل الصلاة',summary:'تعرف إلى معنى الطهارة وأهميتها، والتمييز بين الوضوء والغسل والتيمم إجمالاً. تفاصيل الأحكام تُدرس على مذهب فقهي معتبر أو بتوجيه معلم مؤهل.',source:'القرآن الكريم: سورة المائدة، الآية 6',url:'https://quran.com/5/6'},
+  {title:'مكانة الصلاة',summary:'الصلاة صلة يومية بين العبد وربه، وهي عبادة ذات أوقات وأركان وشروط. ابدأ بتعلم صفة صلاة النبي ﷺ من مصدر موثوق.',source:'صحيح البخاري، حديث 631',url:'https://sunnah.com/bukhari:631'},
+  {title:'الصيام والزكاة والحج',summary:'تعرف إلى المقاصد العامة لهذه العبادات وأحكامها الأساسية، مع الانتباه إلى أن تفاصيل الوجوب والاستطاعة والمقادير تحتاج إلى تعلم فقهي.',source:'القرآن الكريم: سورة البقرة 183، وسورة آل عمران 97، وسورة التوبة 103',url:'https://quran.com/2/183'}
+ ],quiz:{q:'ما العبادة التي يسبقها الوضوء في الأصل؟',a:['الصلاة','الصدقة','قراءة كتاب'],correct:0,why:'الوضوء من الطهارة المطلوبة للصلاة في أحوالها المعروفة، وتفاصيل ذلك تُدرس في باب الطهارة.'}},
+ seerah:{lessons:[
+  {title:'بداية الوحي',summary:'بدأ نزول الوحي على النبي محمد ﷺ في غار حراء، وكانت بداية الرسالة أمراً بالقراءة باسم الله.',source:'صحيح البخاري، حديث 3؛ سورة العلق 1–5',url:'https://sunnah.com/bukhari:3'},
+  {title:'الهجرة النبوية',summary:'كانت الهجرة إلى المدينة مرحلة مفصلية في بناء المجتمع المسلم، وتعلمنا التخطيط والصحبة والتوكل على الله.',source:'القرآن الكريم: سورة التوبة، الآية 40',url:'https://quran.com/9/40'},
+  {title:'بناء المجتمع في المدينة',summary:'أسس النبي ﷺ مجتمعاً يقوم على الإيمان والأخوة والحقوق والتعاون، وكانت للمسجد مكانة محورية في حياة المسلمين.',source:'القرآن الكريم: سورة الحشر، الآية 9',url:'https://quran.com/59/9'}
+ ],quiz:{q:'أين نزل الوحي أول مرة على النبي ﷺ؟',a:['غار حراء','المسجد النبوي','غار ثور'],correct:0,why:'بدأ الوحي في غار حراء، كما ورد في حديث بدء الوحي في صحيح البخاري.'}},
+ manners:{lessons:[
+  {title:'الصدق',summary:'الصدق خلق عظيم يشمل القول والعمل والنية، ويقود إلى البر، بينما يجر الكذب إلى الفجور.',source:'صحيح البخاري، حديث 6094؛ صحيح مسلم، حديث 2607',url:'https://sunnah.com/bukhari:6094'},
+  {title:'الرحمة',summary:'الرحمة خُلُق أصيل في التعامل مع الناس وسائر المخلوقات، ويحث الإسلام على الرفق والإحسان.',source:'صحيح البخاري، حديث 6013؛ صحيح مسلم، حديث 2319',url:'https://sunnah.com/bukhari:6013'},
+  {title:'حقوق الجار',summary:'من كمال الإيمان الإحسان إلى الجار وكف الأذى عنه، مع حفظ الحقوق وحسن المعاملة.',source:'صحيح البخاري، حديث 6018',url:'https://sunnah.com/bukhari:6018'}
+ ],quiz:{q:'أي خلق يقود إلى البر كما في الحديث؟',a:['الكذب','الصدق','التكبر'],correct:1,why:'ورد في الحديث: إن الصدق يهدي إلى البر.'}},
+ prophets:{lessons:[
+  {title:'نوح عليه السلام والصبر في الدعوة',summary:'يعرض القرآن دعوة نوح لقومه وما لقيه من إعراض، وفي قصته دروس في الصبر والثبات واللجوء إلى الله.',source:'القرآن الكريم: سورة نوح، الآيات 1–10',url:'https://quran.com/71/1-10'},
+  {title:'إبراهيم عليه السلام والتوكل',summary:'في قصة إبراهيم عليه السلام مع قومه تظهر معاني الثبات على التوحيد، والحوار بالحكمة، والتوكل على الله.',source:'القرآن الكريم: سورة الأنبياء، الآيات 51–70',url:'https://quran.com/21/51-70'},
+  {title:'موسى عليه السلام والثقة بالله',summary:'تذكر قصة موسى عليه السلام كيف حفظ الله نبيه، وتعلمنا حسن الظن بالله مع الأخذ بالأسباب.',source:'القرآن الكريم: سورة القصص، الآيات 7–13',url:'https://quran.com/28/7-13'}
+ ],quiz:{q:'أي سورة تحمل اسم النبي نوح عليه السلام؟',a:['سورة إبراهيم','سورة نوح','سورة مريم'],correct:1,why:'سورة نوح هي السورة رقم 71 في القرآن الكريم.'}}
+};
+let currentLearningTrack='belief';
+function renderLearning(track='belief'){
+ currentLearningTrack=track;
+ const host=$('learningLessons'); if(!host)return;
+ host.textContent='';
+ const data=learningTracks[track];
+ data.lessons.forEach((lesson,index)=>{
+  const card=document.createElement('article');card.className='learning-lesson';
+  const number=document.createElement('span');number.className='learning-lesson-number';number.textContent='الدرس '+(index+1);
+  const title=document.createElement('h3');title.textContent=lesson.title;
+  const summary=document.createElement('p');summary.textContent=lesson.summary;
+  const source=document.createElement('small');source.className='learning-source';source.textContent='المصدر: '+lesson.source;
+  const link=document.createElement('a');link.href=lesson.url;link.target='_blank';link.rel='noopener noreferrer';link.textContent='افتح المصدر الأصلي ↗';
+  card.append(number,title,summary,source,link);host.append(card);
+ });
+ const quiz=data.quiz;
+ $('learningQuestion').textContent=quiz.q;
+ $('learningAnswers').textContent='';
+ $('learningFeedback').textContent='';
+ quiz.a.forEach((answer,index)=>{
+  const button=document.createElement('button');button.type='button';button.className='learning-answer';button.textContent=answer;
+  button.addEventListener('click',()=>{
+   const correct=index===quiz.correct;
+   $('learningFeedback').textContent=(correct?'إجابة صحيحة. ':'ليست الإجابة الصحيحة. ')+quiz.why;
+   $('learningFeedback').classList.toggle('correct',correct);
+   $('learningFeedback').classList.toggle('incorrect',!correct);
+   $('learningAnswers').querySelectorAll('button').forEach((b,i)=>{b.disabled=true;if(i===quiz.correct)b.classList.add('answer-correct');});
+  });
+  $('learningAnswers').append(button);
+ });
+ document.querySelectorAll('[data-learning-track]').forEach(btn=>{
+  const active=btn.dataset.learningTrack===track;
+  btn.classList.toggle('active',active);btn.setAttribute('aria-pressed',String(active));
+ });
+}
+document.querySelectorAll('[data-learning-track]').forEach(btn=>btn.addEventListener('click',()=>renderLearning(btn.dataset.learningTrack)));
+renderLearning('belief');
+
 const hadithEntries = [
  {id:'bukhari-1',category:'faith',title:'الأعمال بالنيات',text:'إِنَّمَا الأَعْمَالُ بِالنِّيَّاتِ، وَإِنَّمَا لِكُلِّ امْرِئٍ مَا نَوَى، فَمَنْ كَانَتْ هِجْرَتُهُ إِلَى دُنْيَا يُصِيبُهَا أَوْ إِلَى امْرَأَةٍ يَنْكِحُهَا فَهِجْرَتُهُ إِلَى مَا هَاجَرَ إِلَيْهِ.',narrator:'عمر بن الخطاب رضي الله عنه',source:'صحيح البخاري، كتاب بدء الوحي، حديث 1',grade:'صحيح',url:'https://sunnah.com/bukhari/1/1',meaning:'يبين الحديث أن قيمة العمل وثوابه مرتبطان بالنية، وأن على المسلم أن يخلص قصده لله.'},
  {id:'bukhari-6018',category:'manners',title:'الكلمة الطيبة وحفظ حق الجار',text:'مَنْ كَانَ يُؤْمِنُ بِاللَّهِ وَالْيَوْمِ الآخِرِ فَلَا يُؤْذِ جَارَهُ، وَمَنْ كَانَ يُؤْمِنُ بِاللَّهِ وَالْيَوْمِ الآخِرِ فَلْيُكْرِمْ ضَيْفَهُ، وَمَنْ كَانَ يُؤْمِنُ بِاللَّهِ وَالْيَوْمِ الآخِرِ فَلْيَقُلْ خَيْرًا أَوْ لِيَصْمُتْ.',narrator:'أبو هريرة رضي الله عنه',source:'صحيح البخاري، كتاب الأدب، حديث 6018',grade:'صحيح',url:'https://sunnah.com/bukhari:6018',meaning:'يجمع الحديث ثلاثًا من مكارم الأخلاق: عدم إيذاء الجار، وإكرام الضيف، وانتقاء الكلام النافع.'},

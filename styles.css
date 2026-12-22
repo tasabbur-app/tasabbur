@@ -79,3 +79,30 @@ body.night .hadith-card,body.night .hadith-tools>input,body.night .hadith-filter
 body.night .hadith-text{color:#e2d1a9}
 body.night .hadith-filter.active{background:var(--gold);color:#1c302b}
 @media(max-width:760px){.hadith-list{grid-template-columns:1fr}.hadith-card{padding:18px}.hadith-text{font-size:20px}}
+
+/* Structured Islamic learning paths */
+.learning-intro p,.learning-disclaimer{font-size:12px;line-height:1.9;color:var(--muted)}
+.learning-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:20px 0}
+.learning-tab{border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:22px;padding:9px 15px;font:12px Cairo;cursor:pointer}
+.learning-tab.active{background:var(--green);border-color:var(--green);color:#fff}
+.learning-lessons{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
+.learning-lesson{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:21px;box-shadow:var(--shadow)}
+.learning-lesson-number{display:inline-block;color:var(--green2);font-size:10px;margin-bottom:10px}
+.learning-lesson h3{font-size:17px;margin:0 0 10px}
+.learning-lesson p{font-size:12px;line-height:2;color:var(--muted);margin:0 0 14px}
+.learning-source{display:block;font-size:10px;line-height:1.8;color:var(--muted);margin-bottom:10px}
+.learning-lesson a{font-size:11px;color:var(--green2);text-decoration:underline}
+.learning-quiz{margin-top:22px;padding:22px;background:var(--soft);border:1px solid var(--line);border-radius:12px}
+.learning-quiz h3{margin:5px 0 10px;font-size:17px}
+.learning-quiz>p{font-size:13px;line-height:1.9}
+.learning-answers{display:flex;gap:9px;flex-wrap:wrap}
+.learning-answer{background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:9px 16px;font:12px Cairo;color:var(--ink);cursor:pointer}
+.learning-answer:disabled{cursor:default;opacity:.8}
+.learning-answer.answer-correct{border-color:#4d8a61;background:#e7f1e8}
+.learning-feedback{font-size:12px;line-height:1.8}
+.learning-feedback.correct{color:#267342}
+.learning-feedback.incorrect{color:#a35b29}
+.learning-disclaimer{margin-top:16px}
+body.night .learning-lesson,body.night .learning-tab,body.night .learning-answer{background:var(--paper);color:var(--ink)}
+body.night .learning-tab.active{background:var(--gold);color:#1c302b}
+@media(max-width:760px){.learning-lessons{grid-template-columns:1fr}.learning-lesson{padding:18px}.learning-tabs{gap:6px}.learning-tab{padding:8px 12px}}
