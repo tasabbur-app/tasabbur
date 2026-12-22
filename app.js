@@ -555,10 +555,26 @@ function updatePrayerCountdown(){
  $('nextPrayerName').textContent=upcoming.name;
  $('nextPrayerCountdown').textContent='متبقي '+[hours,minutes,seconds].map(v=>String(v).padStart(2,'0')).join(':');
 }
-async function loadPrayerTimes(){
+const prayerCountryAliases={
+ 'oman':'OM','سلطنة عمان':'OM','عمان':'OM','egypt':'EG','مصر':'EG','saudi arabia':'SA','السعودية':'SA','united arab emirates':'AE','uae':'AE','الإمارات':'AE','kuwait':'KW','الكويت':'KW','qatar':'QA','قطر':'QA','bahrain':'BH','البحرين':'BH','jordan':'JO','الأردن':'JO','turkey':'TR','تركيا':'TR','united kingdom':'GB','uk':'GB','المملكة المتحدة':'GB','united states':'US','usa':'US','الولايات المتحدة':'US','canada':'CA','كندا':'CA','pakistan':'PK','باكستان':'PK','india':'IN','الهند':'IN','bangladesh':'BD','بنغلاديش':'BD','indonesia':'ID','إندونيسيا':'ID','malaysia':'MY','ماليزيا':'MY'
+};
+function methodForCountry(country){
+ const key=String(country||'').trim().toLocaleLowerCase();
+ const code=prayerCountryAliases[key]||prayerLocation.countryCode;
+ return prayerMethodByCountry[code]||3;
+}
+function savePrayerPreference(city,country){
+ try{localStorage.setItem('tasabbur_prayer_location',JSON.stringify({city,country,updatedAt:Date.now()}));}catch{}
+}
+function readPrayerPreference(){
+ try{const value=JSON.parse(localStorage.getItem('tasabbur_prayer_location')||'null');return value&&typeof value.city==='string'&&typeof value.country==='string'?value:null;}catch{return null;}
+}
+async function loadPrayerTimes(savePreference=false){
  const city=$('prayerCity')?.value.trim(),country=$('prayerCountry')?.value.trim();
  if(!city||!country){setPrayerStatus('اكتب اسم المدينة والدولة لعرض المواقيت.');return;}
  prayerLocation.city=city;prayerLocation.country=country;
+ prayerLocation.method=methodForCountry(country);
+ if(savePreference)savePrayerPreference(city,country);
  setPrayerStatus('جارٍ تحديث المواقيت…');
  try{
   const date=localDateForApi();
@@ -590,8 +606,14 @@ async function loadPrayerTimes(){
   }
  }catch(error){setPrayerStatus('تعذر تحميل المواقيت الآن. تحقق من اسم المدينة والدولة أو حاول مرة أخرى.');$('prayerTimes').textContent='لم تصل بيانات مواقيت الصلاة.';}
 }
-$('prayerRefresh')?.addEventListener('click',loadPrayerTimes);
+$('prayerRefresh')?.addEventListener('click',()=>loadPrayerTimes(true));
 async function detectVisitorPrayerLocation(){
+ const saved=readPrayerPreference();
+ if(saved){
+  $('prayerCity').value=saved.city;$('prayerCountry').value=saved.country;
+  setPrayerStatus('تم استرجاع المدينة التي اخترتها سابقاً…');
+  await loadPrayerTimes(false);return;
+ }
  try{
   const response=await fetch('https://ipapi.co/json/');if(!response.ok)throw new Error('Location lookup failed');
   const info=await response.json();
