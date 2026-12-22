@@ -189,3 +189,19 @@ body.night .prayer-next,body.night .prayer-time{background:#1c3027}
 .qibla-details{display:flex;flex-direction:column;align-items:flex-start;gap:7px;min-width:190px;flex:1}.qibla-details>span{font-size:12px;color:var(--muted)}.qibla-details>strong{font-size:24px;color:var(--green)}.qibla-details>small{font-size:10px;color:var(--muted);line-height:1.7}.qibla-details button{margin-top:5px;padding:9px 13px;border:1px solid var(--green);border-radius:7px;background:transparent;color:var(--green);font:inherit;font-size:12px;cursor:pointer}.qibla-details #qiblaCompassStatus{font-size:12px;font-weight:700;max-width:320px}.qibla-details #qiblaCompassStatus[data-alignment="aligned"]{color:#16834a}.qibla-details #qiblaCompassStatus[data-alignment="adjust"]{color:#a66a12}
 body.night .compass-ring{background:radial-gradient(circle,#1c3027 0 54%,transparent 55%),repeating-conic-gradient(from 0deg,var(--line) 0deg 1deg,transparent 1deg 15deg)}
 @media(max-width:480px){.qibla-card{gap:12px}.qibla-compass{width:130px;height:130px;flex-basis:130px}.compass-ring{width:112px;height:112px}.qibla-details{min-width:145px}}
+
+/* Quran search results */
+.quran-search-results{display:none;max-width:620px;margin:0 auto 14px;background:#fffdf8;border:1px solid var(--line);border-radius:8px;overflow:hidden;color:var(--ink)}
+.quran-search-results.show{display:block}
+.quran-search-summary{margin:0;padding:11px 13px;background:var(--soft);font-size:11px;color:var(--muted)}
+.quran-search-result{display:flex;width:100%;flex-direction:column;gap:7px;padding:13px 15px;border:0;border-bottom:1px solid var(--line);background:transparent;text-align:right;cursor:pointer;color:var(--ink)}
+.quran-search-result:last-child{border-bottom:0}
+.quran-search-result:hover{background:#edf1e9}
+.quran-search-verse{font:20px/2 Amiri,serif}
+.quran-search-result small{font:10px Cairo,sans-serif;color:var(--green2)}
+.footer-credit{display:flex;flex-direction:column;align-items:flex-end;gap:5px;text-align:left}
+.footer-credit strong{color:var(--green2);font-weight:800}
+body.night .quran-search-results{background:#1b2c25;color:#e7ece6}
+body.night .quran-search-result{color:#e7ece6}
+body.night .quran-search-result:hover{background:#26372e}
+@media(max-width:680px){.footer-credit{width:100%;align-items:flex-start;text-align:right}}
