@@ -298,14 +298,69 @@ $('addBookmark').addEventListener('click', () => {
   $('quranSourceStatus').textContent = 'تمت إضافة العلامة: ' + name;
   renderMultipleBookmarks();
 });
+function normalizeArabicSearch(value) {
+  return String(value || '')
+    .replace(/[\u064B-\u065F\u0670\u06D6-\u06ED]/g, '')
+    .replace(/ـ/g, '')
+    .replace(/[أإآٱ]/g, 'ا')
+    .replace(/ى/g, 'ي')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function renderQuranSearchResults(matches, query) {
+  const panel = $('quranSearchResults');
+  if (!panel) return;
+  panel.textContent = '';
+  panel.classList.add('show');
+  const summary = document.createElement('p');
+  summary.className = 'quran-search-summary';
+  summary.textContent = matches.length
+    ? `نتيجة البحث عن «${query}»: ${matches.length} آية${matches.length > 60 ? ' — نعرض أول 60 نتيجة' : ''}`
+    : 'لا توجد آيات مطابقة. جرّب كلمة أخرى أو جزءًا أقصر من الآية.';
+  panel.appendChild(summary);
+  matches.slice(0, 60).forEach(row => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'quran-search-result';
+    const verse = document.createElement('span');
+    verse.className = 'quran-search-verse';
+    verse.textContent = row.uthmani;
+    const meta = document.createElement('small');
+    meta.textContent = `سورة ${surahs[row.sura - 1][0]} · الآية ${row.aya}`;
+    button.append(verse, meta);
+    button.addEventListener('click', () => {
+      $('quranSearchResults').classList.remove('show');
+      $('quranSearchResults').textContent = '';
+      selectSurah(row.sura - 1);
+      currentAya = row.aya;
+      const target = $('ayahContainer').querySelector('[data-ayah="' + row.aya + '"]');
+      if (target) {
+        target.classList.add('ayah-selected');
+        target.scrollIntoView({behavior:'smooth',block:'center'});
+      }
+      updateQuranNavigationMeta();
+      $('quranSourceStatus').textContent = `تم فتح نتيجة البحث: سورة ${surahs[row.sura - 1][0]}، الآية ${row.aya}`;
+      $('saveSurah').textContent = '☆ حفظ الآية ' + currentAya;
+    });
+    panel.appendChild(button);
+  });
+}
+
 $('ayahSearch').addEventListener('input', e => {
-  const query = e.target.value.trim();
-  if (!query) { filteredRows = null; renderCurrentSurah(); return; }
-  filteredRows = quranRows.filter(row => row.uthmani.includes(query));
-  $('surahTitle').textContent = 'نتائج البحث';
-  $('surahNote').textContent = `عدد النتائج: ${filteredRows.length}`;
-  $('readerMeta').textContent = 'بحث في النص القرآني المحمّل';
-  renderCurrentSurah();
+  const rawQuery = e.target.value.trim();
+  const query = normalizeArabicSearch(rawQuery);
+  const panel = $('quranSearchResults');
+  if (!query) {
+    if (panel) { panel.classList.remove('show'); panel.textContent = ''; }
+    return;
+  }
+  if (!quranRows.length) {
+    renderQuranSearchResults([], rawQuery);
+    return;
+  }
+  const matches = quranRows.filter(row => normalizeArabicSearch(row.uthmani).includes(query));
+  renderQuranSearchResults(matches, rawQuery);
 });
 $('theme').addEventListener('click', () => document.body.classList.toggle('night'));
 $('menu').addEventListener('click', () => $('nav').classList.toggle('open'));
