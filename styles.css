@@ -18,3 +18,16 @@ body.night .reader-toolbar input,body.night .reader-toolbar button{background:#1
 @media(max-width:680px){.reader-toolbar{grid-template-columns:1fr}.reader-toolbar label{grid-column:auto}.quran-page-frame{padding:18px 12px}.ayah-container{font-size:22px;line-height:2.4}.reader-controls{flex-wrap:wrap}}
 
 .ayah-container{font-family:QuranHafs,Amiri,serif}
+
+/* Verified daily adhkar */
+.adhkar-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:24px}
+.adhkar-card{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:24px;box-shadow:var(--shadow)}
+.adhkar-card h3{margin:0 0 14px;font-size:17px}
+.adhkar-text{font:22px/2.1 Amiri,serif;color:var(--green);margin:10px 0 18px}
+.adhkar-count{display:inline-block;background:#e8eee7;color:#315442;border-radius:20px;padding:5px 12px;font-size:11px}
+.adhkar-source{font-size:11px;line-height:1.9;color:var(--muted);margin:16px 0 8px}
+.adhkar-card a{font-size:11px;color:var(--green2);text-decoration:underline}
+.adhkar-disclaimer{font-size:11px;line-height:1.8;color:var(--muted);margin-top:20px}
+body.night .adhkar-card{background:var(--paper)}
+body.night .adhkar-text{color:#e2d1a9}
+@media(max-width:680px){.adhkar-list{grid-template-columns:1fr}.adhkar-card{padding:19px}.adhkar-text{font-size:20px}}
