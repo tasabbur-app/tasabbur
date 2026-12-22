@@ -176,3 +176,16 @@ body.night .quran-navigation{background:#1c3027;border-color:#34473d}
 body.night .prayer-location input{color:var(--ink);border-color:var(--line)}
 body.night .prayer-next,body.night .prayer-time{background:#1c3027}
 @media(max-width:680px){.prayer-location{grid-template-columns:1fr}.prayer-times{grid-template-columns:1fr 1fr}.prayer-panel{padding:16px}.prayer-next{gap:10px}}
+
+
+.qibla-card{display:flex;align-items:center;gap:22px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:20px;margin-top:8px}
+.qibla-compass{width:150px;height:150px;position:relative;flex:0 0 150px;display:grid;place-items:center}
+.compass-ring{width:126px;height:126px;border:2px solid var(--gold);border-radius:50%;position:relative;background:radial-gradient(circle,var(--soft) 0 54%,transparent 55%),repeating-conic-gradient(from 0deg,var(--line) 0deg 1deg,transparent 1deg 15deg)}
+.compass-mark{position:absolute;font-size:11px;font-weight:800;color:var(--muted);z-index:2}.compass-mark.north{top:0;left:50%;transform:translateX(-50%);color:var(--green)}.compass-mark.south{bottom:0;left:50%;transform:translateX(-50%)}.compass-mark.east{right:2px;top:50%;transform:translateY(-50%)}.compass-mark.west{left:2px;top:50%;transform:translateY(-50%)}
+.qibla-needle{position:absolute;inset:12px;transform:rotate(0deg);transition:transform .35s ease;display:flex;align-items:center;justify-content:center;flex-direction:column}
+.needle-tip{width:0;height:0;border-left:9px solid transparent;border-right:9px solid transparent;border-bottom:48px solid var(--green);position:absolute;top:0}
+.needle-tail{width:0;height:0;border-left:7px solid transparent;border-right:7px solid transparent;border-top:34px solid var(--gold);position:absolute;bottom:0}
+.compass-center{position:absolute;width:12px;height:12px;border-radius:50%;background:var(--gold);border:2px solid var(--soft);z-index:3;left:50%;top:50%;transform:translate(-50%,-50%)}
+.qibla-details{display:flex;flex-direction:column;align-items:flex-start;gap:7px;min-width:190px;flex:1}.qibla-details>span{font-size:12px;color:var(--muted)}.qibla-details>strong{font-size:24px;color:var(--green)}.qibla-details>small{font-size:10px;color:var(--muted);line-height:1.7}.qibla-details button{margin-top:5px;padding:9px 13px;border:1px solid var(--green);border-radius:7px;background:transparent;color:var(--green);font:inherit;font-size:12px;cursor:pointer}
+body.night .compass-ring{background:radial-gradient(circle,#1c3027 0 54%,transparent 55%),repeating-conic-gradient(from 0deg,var(--line) 0deg 1deg,transparent 1deg 15deg)}
+@media(max-width:480px){.qibla-card{gap:12px}.qibla-compass{width:130px;height:130px;flex-basis:130px}.compass-ring{width:112px;height:112px}.qibla-details{min-width:145px}}
