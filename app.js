@@ -601,15 +601,19 @@ let compassListening = false;
 
 function renderQiblaCompass() {
  const needle=$('qiblaNeedle');
+ const face=$('qiblaCompassFace');
  if(!needle||qiblaBearing===null)return;
  const status=$('qiblaCompassStatus');
+ // Rotate the compass face with the phone so its cardinal marks show
+ // geographic directions relative to the device. The needle keeps the
+ // absolute Qibla bearing; the parent's rotation makes it screen-relative.
+ needle.style.transform='rotate('+qiblaBearing+'deg)';
+ if(face)face.style.transform='rotate('+(compassHeading===null?0:-compassHeading)+'deg)';
  if(compassHeading===null){
-  needle.style.transform='rotate('+qiblaBearing+'deg)';
-  if(status)status.textContent='اتجاه القبلة محسوب، فعّل بوصلة الهاتف لمعرفة ما إذا كنت تواجهها مباشرة.';
+  if(status)status.textContent='اتجاه القبلة محسوب؛ فعّل مستشعر الهاتف لتدوير وجه البوصلة مع اتجاهك.';
   return;
  }
  const delta=((qiblaBearing-compassHeading+540)%360)-180;
- needle.style.transform='rotate('+delta+'deg)';
  if(!status)return;
  const deviation=Math.round(Math.abs(delta));
  if(Math.abs(delta)<=6){
