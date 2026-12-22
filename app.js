@@ -166,6 +166,42 @@ document.querySelectorAll('.pill').forEach(b => b.addEventListener('click', () =
 
 
 
+
+const libraryResources = [
+ {category:'quran',type:'موسوعة قرآنية',title:'موسوعة القرآن الكريم — QuranEnc',description:'ترجمات لمعاني القرآن بلغات متعددة، مع بيانات عن الترجمات ومصادرها.',audience:'للقراء والباحثين',url:'https://quranenc.com/'},
+ {category:'quran',type:'قراءة وتدبر',title:'Quran.com',description:'قراءة القرآن والبحث والاستماع وأدوات تساعد على متابعة التلاوة.',audience:'للقراء',url:'https://quran.com/'},
+ {category:'hadith',type:'موسوعة حديثية',title:'الموسوعة الحديثية — الدرر السنية',description:'البحث في الأحاديث وبيان أحكام المحدثين مع تخريج ومعلومات مرتبطة بالرواية.',audience:'للباحثين وطلاب العلم',url:'https://dorar.net/hadith'},
+ {category:'hadith',type:'مصادر الحديث',title:'Sunnah.com',description:'مجموعات حديثية باللغة العربية والإنجليزية مع بيانات الكتب والأبواب والأرقام.',audience:'للقراء والباحثين',url:'https://sunnah.com/'},
+ {category:'books',type:'كتب ومطبوعات',title:'مجمع الملك فهد لطباعة المصحف الشريف',description:'مصدر رسمي للمصحف الشريف وترجمات معانيه وإصدارات المجمع.',audience:'للقراء والباحثين',url:'https://qurancomplex.gov.sa/'},
+ {category:'books',type:'مكتبة رقمية',title:'المكتبة الشاملة',description:'بوابة للبحث في كتب التراث والمراجع. تحقق من بيانات الطبعة والكتاب قبل النقل أو الاقتباس.',audience:'لطلبة العلم والباحثين',url:'https://shamela.ws/'},
+ {category:'learning',type:'مواد تعليمية',title:'إسلام هاوس — IslamHouse',description:'مواد تعريفية وتعليمية بلغات مختلفة، مع الرجوع إلى بيانات الناشر وشروط الاستخدام لكل مادة.',audience:'للمبتدئين والمهتمين',url:'https://islamhouse.com/'},
+ {category:'learning',type:'مقالات وفتاوى',title:'إسلام ويب',description:'مقالات ومواد معرفية وأجوبة شرعية؛ للاستفادة التعليمية مع مراعاة اختلاف المسائل وضرورة سؤال أهل العلم في الحالات الخاصة.',audience:'للقراء',url:'https://www.islamweb.net/'}
+];
+let activeLibraryFilter='all';
+function renderLibrary(){
+ const host=$('libraryCatalog'); if(!host)return;
+ const query=($('librarySearch')?.value||'').trim().toLocaleLowerCase('ar');
+ const matches=libraryResources.filter(item=>(activeLibraryFilter==='all'||item.category===activeLibraryFilter)&&[item.title,item.description,item.type,item.audience].some(v=>v.toLocaleLowerCase('ar').includes(query)));
+ host.textContent='';
+ if(!matches.length){const empty=document.createElement('p');empty.className='library-empty';empty.textContent='لا توجد مصادر مطابقة لبحثك.';host.append(empty);return;}
+ matches.forEach(item=>{
+  const card=document.createElement('article');card.className='library-resource';
+  const type=document.createElement('span');type.className='library-type';type.textContent=item.type;
+  const title=document.createElement('h3');title.textContent=item.title;
+  const description=document.createElement('p');description.textContent=item.description;
+  const audience=document.createElement('small');audience.className='library-audience';audience.textContent='مناسب لـ: '+item.audience;
+  const link=document.createElement('a');link.href=item.url;link.target='_blank';link.rel='noopener noreferrer';link.textContent='زيارة المصدر الأصلي ↗';
+  card.append(type,title,description,audience,link);host.append(card);
+ });
+}
+$('librarySearch')?.addEventListener('input',renderLibrary);
+document.querySelectorAll('[data-library-filter]').forEach(btn=>btn.addEventListener('click',()=>{
+ activeLibraryFilter=btn.dataset.libraryFilter;
+ document.querySelectorAll('[data-library-filter]').forEach(x=>{const active=x===btn;x.classList.toggle('active',active);x.setAttribute('aria-pressed',String(active));});
+ renderLibrary();
+}));
+renderLibrary();
+
 const learningTracks = {
  belief:{lessons:[
   {title:'أركان الإسلام الخمسة',summary:'الإسلام يقوم على الشهادتين، وإقامة الصلاة، وإيتاء الزكاة، وصوم رمضان، وحج البيت لمن استطاع إليه سبيلاً. تعرّف إلى معنى كل ركن ومكانته في حياة المسلم.',source:'صحيح البخاري، حديث 8؛ صحيح مسلم، حديث 16',url:'https://sunnah.com/bukhari:8'},
