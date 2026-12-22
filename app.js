@@ -163,4 +163,35 @@ search.addEventListener('input', () => {
 });
 search.addEventListener('keydown', e => { if (e.key === 'Enter') { const first = results.querySelector('a'); if (first) location.hash = first.getAttribute('href'); } });
 document.querySelectorAll('.pill').forEach(b => b.addEventListener('click', () => { document.querySelectorAll('.pill').forEach(x => x.classList.remove('active')); b.classList.add('active'); }));
+
+const adhkarData = {
+ morning: [
+  {title:'دعاء الصباح',text:'اللهم بك أصبحنا، وبك أمسينا، وبك نحيا، وبك نموت، وإليك النشور.',count:'مرة واحدة',source:'رياض الصالحين 1453 — نقلاً عن أبي داود والترمذي، وقال الترمذي: حديث حسن.',url:'https://sunnah.com/riyadussalihin/15/46'},
+  {title:'سور الإخلاص والمعوذتين',text:'يُقرأ: سورة الإخلاص، وسورة الفلق، وسورة الناس؛ ثلاث مرات.',count:'٣ مرات لكل سورة',source:'سنن أبي داود 5082 — حسّنه الألباني.',url:'https://sunnah.com/abudawud/43/310'}
+ ],
+ evening: [
+  {title:'دعاء المساء',text:'اللهم بك أمسينا، وبك نحيا، وبك نموت، وإليك المصير.',count:'مرة واحدة',source:'رياض الصالحين 1453 — نقلاً عن أبي داود والترمذي، وقال الترمذي: حديث حسن.',url:'https://sunnah.com/riyadussalihin:1453'},
+  {title:'سور الإخلاص والمعوذتين',text:'يُقرأ: سورة الإخلاص، وسورة الفلق، وسورة الناس؛ ثلاث مرات.',count:'٣ مرات لكل سورة',source:'سنن أبي داود 5082 — حسّنه الألباني.',url:'https://sunnah.com/abudawud/43/310'}
+ ]
+};
+function renderAdhkar(kind='morning') {
+ const host=$('adhkarList');
+ if(!host) return;
+ host.textContent='';
+ adhkarData[kind].forEach(item=>{
+  const card=document.createElement('article'); card.className='adhkar-card';
+  const heading=document.createElement('h3'); heading.textContent=item.title;
+  const body=document.createElement('p'); body.className='adhkar-text'; body.textContent=item.text;
+  const count=document.createElement('span'); count.className='adhkar-count'; count.textContent=item.count;
+  const source=document.createElement('p'); source.className='adhkar-source'; source.textContent='المصدر: '+item.source;
+  const link=document.createElement('a'); link.href=item.url; link.target='_blank'; link.rel='noopener noreferrer'; link.textContent='عرض المرجع الحديثي';
+  card.append(heading,body,count,source,link); host.append(card);
+ });
+ document.querySelectorAll('[data-adhkar]').forEach(btn=>{
+  const active=btn.dataset.adhkar===kind; btn.classList.toggle('active',active); btn.setAttribute('aria-pressed',String(active));
+ });
+}
+document.querySelectorAll('[data-adhkar]').forEach(btn=>btn.addEventListener('click',()=>renderAdhkar(btn.dataset.adhkar)));
+renderAdhkar('morning');
+
 loadQuranText();
