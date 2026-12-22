@@ -602,8 +602,26 @@ let compassListening = false;
 function renderQiblaCompass() {
  const needle=$('qiblaNeedle');
  if(!needle||qiblaBearing===null)return;
- const angle=(qiblaBearing-(compassHeading??0)+360)%360;
- needle.style.transform='rotate('+angle+'deg)';
+ const status=$('qiblaCompassStatus');
+ if(compassHeading===null){
+  needle.style.transform='rotate('+qiblaBearing+'deg)';
+  if(status)status.textContent='اتجاه القبلة محسوب، فعّل بوصلة الهاتف لمعرفة ما إذا كنت تواجهها مباشرة.';
+  return;
+ }
+ const delta=((qiblaBearing-compassHeading+540)%360)-180;
+ needle.style.transform='rotate('+delta+'deg)';
+ if(!status)return;
+ const deviation=Math.round(Math.abs(delta));
+ if(Math.abs(delta)<=6){
+  status.textContent='✓ أنت الآن تواجه اتجاه القبلة. أحسنت!';
+  status.dataset.alignment='aligned';
+ }else if(delta>0){
+  status.textContent='لف يمينًا ' + deviation + '° لتواجه القبلة.';
+  status.dataset.alignment='adjust';
+ }else{
+  status.textContent='لف يسارًا ' + deviation + '° لتواجه القبلة.';
+  status.dataset.alignment='adjust';
+ }
 }
 
 function handleAbsoluteCompass(event) {
@@ -616,7 +634,6 @@ function handleAbsoluteCompass(event) {
  if(heading===null)return;
  compassHeading=heading;
  renderQiblaCompass();
- $('qiblaCompassStatus').textContent='تم تفعيل مستشعر اتجاه الهاتف.';
 }
 
 async function enableQiblaCompass() {
