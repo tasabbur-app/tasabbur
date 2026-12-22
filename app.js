@@ -648,3 +648,13 @@ async function detectVisitorPrayerLocation(){
  }catch(error){setPrayerStatus('تعذر تحديد الموقع تلقائياً؛ اكتب المدينة والدولة لعرض المواقيت.');}
 }
 detectVisitorPrayerLocation();
+
+
+// Installable app + offline core assets. Prayer APIs remain online-only.
+if ('serviceWorker' in navigator && location.protocol === 'https:') {
+ window.addEventListener('load', () => {
+  navigator.serviceWorker.register('./sw.js').catch(() => {
+   // The site remains fully usable online if service-worker registration is unavailable.
+  });
+ });
+}
