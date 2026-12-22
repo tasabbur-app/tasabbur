@@ -534,7 +534,28 @@ let prayerLocation={city:'',country:'',countryCode:'',method:3};
 let prayerSchedule=[];
 let prayerCountdownTimer=null;
 const prayerNames={Fajr:'الفجر',Sunrise:'الشروق',Dhuhr:'الظهر',Asr:'العصر',Maghrib:'المغرب',Isha:'العشاء'};
-function localDateForApi(){const d=new Date();return [String(d.getDate()).padStart(2,'0'),String(d.getMonth()+1).padStart(2,'0'),d.getFullYear()].join('-');}
+function datePartsInTimezone(timeZone, date = new Date()) {
+ const parts = new Intl.DateTimeFormat('en-GB',{timeZone,year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(date);
+ return Object.fromEntries(parts.filter(p=>p.type!=='literal').map(p=>[p.type,p.value]));
+}
+function apiDateInTimezone(timeZone, dayOffset = 0) {
+ const p=datePartsInTimezone(timeZone);
+ const d=new Date(Date.UTC(Number(p.year),Number(p.month)-1,Number(p.day)+dayOffset));
+ return [String(d.getUTCDate()).padStart(2,'0'),String(d.getUTCMonth()+1).padStart(2,'0'),d.getUTCFullYear()].join('-');
+}
+function zonedPrayerDate(apiDate, time, timeZone) {
+ const [day,month,year]=apiDate.split('-').map(Number);
+ const [hour,minute]=cleanPrayerTime(time).split(':').map(Number);
+ const desired=Date.UTC(year,month-1,day,hour||0,minute||0,0);
+ let result=desired;
+ for(let i=0;i<2;i++){
+  const parts=new Intl.DateTimeFormat('en-GB',{timeZone,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}).formatToParts(new Date(result));
+  const values=Object.fromEntries(parts.filter(p=>p.type!=='literal').map(p=>[p.type,Number(p.value)]));
+  const represented=Date.UTC(values.year,values.month-1,values.day,values.hour,values.minute,values.second);
+  result+=desired-represented;
+ }
+ return new Date(result);
+}
 function cleanPrayerTime(value){return String(value||'').split(' ')[0].replace(/[()]/g,'').trim();}
 function setPrayerStatus(message){const el=$('prayerStatus');if(el)el.textContent=message;}
 function renderPrayerTimes(times){
@@ -549,7 +570,7 @@ function renderPrayerTimes(times){
 function updatePrayerCountdown(){
  if(!prayerSchedule.length)return;
  const now=new Date();let upcoming=prayerSchedule.find(p=>p.date>now);
- if(!upcoming){const first=prayerSchedule[0];upcoming={...first,date:new Date(first.date.getTime()+86400000)};}
+ if(!upcoming){return;}
  const diff=Math.max(0,upcoming.date-now);
  const hours=Math.floor(diff/3600000),minutes=Math.floor(diff%3600000/60000),seconds=Math.floor(diff%60000/1000);
  $('nextPrayerName').textContent=upcoming.name;
@@ -574,35 +595,35 @@ function readPrayerLocation(){
  }catch(error){}
  return false;
 }
+async function fetchPrayerDay(city,country,method,date){
+ const url='https://api.aladhan.com/v1/timingsByCity/'+date+'?city='+encodeURIComponent(city)+'&country='+encodeURIComponent(country)+'&method='+method;
+ const response=await fetch(url);if(!response.ok)throw new Error('Prayer API unavailable');
+ const payload=await response.json();if(payload.code!==200||!payload.data?.timings)throw new Error('No prayer data');
+ return payload.data;
+}
 async function loadPrayerTimes(){
  const city=$('prayerCity')?.value.trim(),country=$('prayerCountry')?.value.trim();
  if(!city||!country){setPrayerStatus('اكتب اسم المدينة والدولة لعرض المواقيت.');return;}
- prayerLocation.city=city;prayerLocation.country=country;
- savePrayerLocation();
+ prayerLocation.city=city;prayerLocation.country=country;savePrayerLocation();
  setPrayerStatus('جارٍ تحديث المواقيت…');
  try{
-  const date=localDateForApi();
   const method=prayerLocation.method||3;
-  const url='https://api.aladhan.com/v1/timingsByCity/'+date+'?city='+encodeURIComponent(city)+'&country='+encodeURIComponent(country)+'&method='+method;
-  const response=await fetch(url);if(!response.ok)throw new Error('Prayer API unavailable');
-  const payload=await response.json();if(payload.code!==200||!payload.data?.timings)throw new Error('No prayer data');
-  const data=payload.data;renderPrayerTimes(data.timings);
-  const tz=data.meta?.timezone;
-  prayerSchedule=['Fajr','Dhuhr','Asr','Maghrib','Isha'].map(key=>{
-   const value=cleanPrayerTime(data.timings[key]);const parts=value.split(':').map(Number);
-   const dateObj=new Date();dateObj.setHours(parts[0]||0,parts[1]||0,0,0);
-   return {name:prayerNames[key],date:dateObj};
-  }).filter(p=>p.date>new Date());
+  let data=await fetchPrayerDay(city,country,method,apiDateInTimezone(Intl.DateTimeFormat().resolvedOptions().timeZone||'UTC'));
+  const tz=data.meta?.timezone||Intl.DateTimeFormat().resolvedOptions().timeZone||'UTC';
+  const targetDate=apiDateInTimezone(tz);
+  if(data.date?.gregorian?.date!==targetDate)data=await fetchPrayerDay(city,country,method,targetDate);
+  renderPrayerTimes(data.timings);
+  const scheduleFor=(dayData,apiDate)=>['Fajr','Dhuhr','Asr','Maghrib','Isha'].map(key=>({name:prayerNames[key],date:zonedPrayerDate(apiDate,dayData.timings[key],tz)}));
+  const todayApiDate=data.date?.gregorian?.date||targetDate;
+  const today=scheduleFor(data,todayApiDate);
+  prayerSchedule=today.filter(p=>p.date>new Date());
   if(!prayerSchedule.length){
-   const tomorrow=new Date(Date.now()+86400000);const d=[String(tomorrow.getDate()).padStart(2,'0'),String(tomorrow.getMonth()+1).padStart(2,'0'),tomorrow.getFullYear()].join('-');
-   const nextRes=await fetch('https://api.aladhan.com/v1/timingsByCity/'+d+'?city='+encodeURIComponent(city)+'&country='+encodeURIComponent(country)+'&method='+method);
-   const nextData=await nextRes.json();
-   if(nextData.code===200){const t=cleanPrayerTime(nextData.data.timings.Fajr).split(':').map(Number);const fajr=new Date();fajr.setDate(fajr.getDate()+1);fajr.setHours(t[0]||0,t[1]||0,0,0);prayerSchedule=[{name:'الفجر',date:fajr}];}
+   const tomorrowDate=apiDateInTimezone(tz,1);
+   const tomorrow=await fetchPrayerDay(city,country,method,tomorrowDate);
+   prayerSchedule=scheduleFor(tomorrow,tomorrowDate).filter(p=>p.name==='الفجر');
   }
   updatePrayerCountdown();if(prayerCountdownTimer)clearInterval(prayerCountdownTimer);prayerCountdownTimer=setInterval(updatePrayerCountdown,1000);
-  const loc=data.meta?.timezone?city+'، '+country+' · '+tz:city+'، '+country;
-  setPrayerStatus('المواقيت حسب: '+loc+' — طريقة الحساب رقم '+method+'.');
-  const coords=data.meta?.latitude+','+data.meta?.longitude;
+  setPrayerStatus('المواقيت حسب: '+city+'، '+country+' · '+tz+' — طريقة الحساب رقم '+method+'.');
   if(data.meta?.latitude&&data.meta?.longitude){
    const q=await fetch('https://api.aladhan.com/v1/qibla/'+data.meta.latitude+'/'+data.meta.longitude);
    const qd=await q.json();if(qd.code===200&&qd.data?.direction!==undefined)$('qiblaDirection').textContent=Number(qd.data.direction).toFixed(1)+'° من الشمال';
