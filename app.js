@@ -1,5 +1,6 @@
 const surahs=[['الفاتحة',7],['البقرة',286],['آل عمران',200],['النساء',176],['المائدة',120],['الأنعام',165],['الأعراف',206],['الأنفال',75],['التوبة',129],['يونس',109],['هود',123],['يوسف',111],['الرعد',43],['إبراهيم',52],['الحجر',99],['النحل',128],['الإسراء',111],['الكهف',110],['مريم',98],['طه',135],['الأنبياء',112],['الحج',78],['المؤمنون',118],['النور',64],['الفرقان',77],['الشعراء',227],['النمل',93],['القصص',88],['العنكبوت',69],['الروم',60],['لقمان',34],['السجدة',30],['الأحزاب',73],['سبأ',54],['فاطر',45],['يس',83],['الصافات',182],['ص',88],['الزمر',75],['غافر',85],['فصلت',54],['الشورى',53],['الزخرف',89],['الدخان',59],['الجاثية',37],['الأحقاف',35],['محمد',38],['الفتح',29],['الحجرات',18],['ق',45],['الذاريات',60],['الطور',49],['النجم',62],['القمر',55],['الرحمن',78],['الواقعة',96],['الحديد',29],['المجادلة',22],['الحشر',24],['الممتحنة',13],['الصف',14],['الجمعة',11],['المنافقون',11],['التغابن',18],['الطلاق',12],['التحريم',12],['الملك',30],['القلم',52],['الحاقة',52],['المعارج',44],['نوح',28],['الجن',28],['المزمل',20],['المدثر',56],['القيامة',40],['الإنسان',31],['المرسلات',50],['النبأ',40],['النازعات',46],['عبس',42],['التكوير',29],['الانفطار',19],['المطففين',36],['الانشقاق',25],['البروج',22],['الطارق',17],['الأعلى',19],['الغاشية',26],['الفجر',30],['البلد',20],['الشمس',15],['الليل',21],['الضحى',11],['الشرح',8],['التين',8],['العلق',19],['القدر',5],['البينة',8],['الزلزلة',8],['العاديات',11],['القارعة',11],['التكاثر',8],['العصر',3],['الهمزة',9],['الفيل',5],['قريش',4],['الماعون',7],['الكوثر',3],['الكافرون',6],['النصر',3],['المسد',5],['الإخلاص',4],['الفلق',5],['الناس',6]];
 let current = 0;
+let currentAya = 1;
 let quranRows = [];
 let filteredRows = null;
 const $ = id => document.getElementById(id);
@@ -77,15 +78,36 @@ function renderCurrentSurah() {
     return;
   }
   rows.forEach(row => {
-    const span = document.createElement('span');
+    const span = document.createElement('button');
+    span.type = 'button';
     span.className = 'ayah-unit';
     span.dir = 'rtl';
-    span.textContent = `${row.uthmani} ﴿${row.aya}﴾ `;
+    span.dataset.ayah = String(row.aya);
+    span.textContent = row.uthmani + ' ﴿' + row.aya + '﴾ ';
+    span.setAttribute('aria-label', 'الآية ' + row.aya + '، اضغط لتحديد موضع القراءة');
+    span.addEventListener('click', () => {
+      currentAya = row.aya;
+      container.querySelectorAll('.ayah-unit').forEach(x => x.classList.toggle('ayah-selected', x === span));
+      $('saveSurah').textContent = '☆ حفظ الآية ' + currentAya;
+    });
     container.appendChild(span);
   });
+  const saved = readQuranBookmark();
+  if (!filteredRows && saved && saved.surah === current + 1) {
+    const savedSpan = container.querySelector('[data-ayah="' + saved.ayah + '"]');
+    if (savedSpan) savedSpan.classList.add('ayah-selected');
+  }
+}
+
+function readQuranBookmark() {
+  try {
+    const value = JSON.parse(localStorage.getItem(LAST_READ_KEY) || 'null');
+    return value && Number.isInteger(value.surah) && value.surah >= 1 && value.surah <= 114 && Number.isInteger(value.ayah) && value.ayah >= 1 ? value : null;
+  } catch { return null; }
 }
 
 function selectSurah(i) {
+  currentAya = 1;
   current = (i + surahs.length) % surahs.length;
   filteredRows = null;
   $('ayahSearch').value = '';
@@ -125,19 +147,25 @@ $('surahFilter').addEventListener('input', e => renderSurahs(e.target.value.trim
 $('prevSurah').addEventListener('click', () => selectSurah(current - 1));
 $('nextSurah').addEventListener('click', () => selectSurah(current + 1));
 $('saveSurah').addEventListener('click', () => {
-  const bookmark = { surah: current + 1, name: surahs[current][0], savedAt: new Date().toISOString() };
+  const bookmark = { surah: current + 1, ayah: currentAya, name: surahs[current][0], savedAt: new Date().toISOString() };
   localStorage.setItem(LAST_READ_KEY, JSON.stringify(bookmark));
-  $('saveSurah').textContent = '✓ تم حفظ موضع السورة على هذا الجهاز';
+  $('saveSurah').textContent = '✓ تم حفظ الآية ' + currentAya;
 });
 $('resumeReading').addEventListener('click', () => {
-  try {
-    const bookmark = JSON.parse(localStorage.getItem(LAST_READ_KEY) || 'null');
-    if (!bookmark || !Number.isInteger(bookmark.surah) || bookmark.surah < 1 || bookmark.surah > 114) {
-      $('quranSourceStatus').textContent = 'لا يوجد موضع قراءة محفوظ على هذا الجهاز.';
-      return;
-    }
-    selectSurah(bookmark.surah - 1);
-  } catch { $('quranSourceStatus').textContent = 'تعذر قراءة موضع الحفظ.'; }
+  const bookmark = readQuranBookmark();
+  if (!bookmark) {
+    $('quranSourceStatus').textContent = 'لا يوجد موضع قراءة محفوظ على هذا الجهاز.';
+    return;
+  }
+  selectSurah(bookmark.surah - 1);
+  currentAya = bookmark.ayah;
+  const target = $('ayahContainer').querySelector('[data-ayah="' + bookmark.ayah + '"]');
+  if (target) {
+    target.classList.add('ayah-selected');
+    target.scrollIntoView({behavior:'smooth',block:'center'});
+    $('saveSurah').textContent = '✓ آخر موضع: الآية ' + bookmark.ayah;
+    $('quranSourceStatus').textContent = 'تم استئناف القراءة من سورة ' + bookmark.name + '، الآية ' + bookmark.ayah;
+  }
 });
 $('ayahSearch').addEventListener('input', e => {
   const query = e.target.value.trim();
