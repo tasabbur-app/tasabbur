@@ -205,3 +205,19 @@ body.night .quran-search-results{background:#1b2c25;color:#e7ece6}
 body.night .quran-search-result{color:#e7ece6}
 body.night .quran-search-result:hover{background:#26372e}
 @media(max-width:680px){.footer-credit{width:100%;align-items:flex-start;text-align:right}}
+
+/* Responsive icon dashboard and creator contacts */
+.dashboard-section{padding-top:34px}
+.dashboard-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:28px}
+.dashboard-tile{min-height:142px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;padding:18px 12px;text-align:center;text-decoration:none;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:13px;box-shadow:var(--shadow);transition:transform .18s ease,border-color .18s ease}
+.dashboard-tile:hover,.dashboard-tile:focus-visible{transform:translateY(-3px);border-color:var(--gold);outline:none}
+.dashboard-icon{width:48px;height:48px;display:grid;place-items:center;border-radius:14px;background:var(--soft);color:var(--green);font:28px/1 Amiri,serif}
+.dashboard-tile strong{font-size:14px;color:var(--green)}
+.dashboard-tile small{font-size:10px;color:var(--muted)}
+.footer-contact{display:flex;gap:10px 14px;flex-wrap:wrap;margin-top:7px}
+.footer-contact a{font-size:11px;color:var(--green2);text-decoration:none}
+.footer-contact a:hover{text-decoration:underline}
+body.night .dashboard-tile{background:var(--paper);color:var(--ink)}
+body.night .dashboard-icon{background:#26372e;color:#e2d1a9}
+@media(max-width:680px){.dashboard-section{padding:34px 15px 48px}.dashboard-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-top:18px}.dashboard-tile{min-height:116px;padding:12px 5px;gap:6px;border-radius:10px}.dashboard-icon{width:40px;height:40px;border-radius:12px;font-size:24px}.dashboard-tile strong{font-size:11px}.dashboard-tile small{font-size:9px;line-height:1.5}.footer-contact{gap:8px 12px}}
+@media(max-width:360px){.dashboard-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.dashboard-tile{min-height:112px}.dashboard-tile strong{font-size:12px}}

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'tasabbur-core-v5';
+const CACHE_NAME = 'tasabbur-core-v6';
 const CORE_ASSETS = [
   './',
   './index.html',
