@@ -246,3 +246,17 @@ body.night .dashboard-icon{background:#26372e;color:#e2d1a9}
  .searchbar{margin-top:14px;margin-bottom:20px}
 }
 @media(max-width:360px){.dashboard-grid{gap:8px}.dashboard-tile{min-height:100px}}
+
+
+/* Focused section views */
+[hidden]{display:none !important}
+body.section-view-open main{min-height:65vh}
+body.section-view-open main>.section,
+body.section-view-open main>.searchbar{margin-top:22px}
+#homeReturn[hidden]{display:none!important}
+#homeReturn:not([hidden]){display:inline-flex;align-items:center;gap:6px}
+@media(max-width:680px){
+ body.section-view-open main>.section,
+ body.section-view-open main>.searchbar{margin:12px 12px 28px;padding-left:14px;padding-right:14px}
+ body.section-view-open .section-head{margin-bottom:18px}
+}
