@@ -786,3 +786,34 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
   });
  });
 }
+
+
+/* Single-section navigation: dashboard tiles open their own focused view. */
+(function setupSectionNavigation() {
+  const homeIds = ['home'];
+  const viewIds = ['quran','hadith','adhkar','prayer','learn','library','good','about','search-section'];
+  const homeReturn = document.getElementById('homeReturn');
+  const allViews = viewIds.map(id => document.getElementById(id)).filter(Boolean);
+  function showCurrentView() {
+    const requested = (location.hash || '#home').slice(1);
+    const activeId = requested === 'home' || requested === 'sections' ? 'home' :
+      (viewIds.includes(requested) ? requested : 'home');
+    allViews.forEach(section => {
+      const active = section.id === activeId;
+      section.hidden = !active;
+      section.setAttribute('aria-hidden', String(!active));
+    });
+    const hero = document.querySelector('.hero');
+    const dashboard = document.getElementById('sections');
+    const isHome = activeId === 'home';
+    if (hero) hero.hidden = !isHome;
+    if (dashboard) dashboard.hidden = !isHome;
+    if (homeReturn) homeReturn.hidden = isHome;
+    document.body.classList.toggle('section-view-open', !isHome);
+    const nav = document.getElementById('nav');
+    if (nav) nav.classList.remove('open');
+    window.scrollTo({top:0,behavior:'auto'});
+  }
+  window.addEventListener('hashchange', showCurrentView);
+  showCurrentView();
+})();
