@@ -260,3 +260,19 @@ body.section-view-open main>.searchbar{margin-top:22px}
  body.section-view-open main>.searchbar{margin:12px 12px 28px;padding-left:14px;padding-right:14px}
  body.section-view-open .section-head{margin-bottom:18px}
 }
+
+
+/* Quran audio player */
+.quran-audio-player{display:grid;gap:11px;margin:16px 0 20px;padding:17px;border:1px solid var(--line);border-radius:16px;background:var(--paper);box-shadow:var(--shadow)}
+.quran-audio-heading{display:flex;align-items:center;gap:11px}
+.quran-audio-heading h3{margin:0;color:var(--green);font-size:17px}
+.quran-audio-heading p{margin:3px 0 0;color:var(--muted);font-size:12px}
+.audio-symbol{width:42px;height:42px;display:grid;place-items:center;flex:0 0 auto;border-radius:13px;background:var(--soft);color:var(--green);font-size:24px}
+.quran-audio-player label{font-size:13px;font-weight:700;color:var(--ink)}
+.quran-audio-player select{width:100%;min-height:44px;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink);font:inherit}
+.quran-audio-player audio{display:block;width:100%;max-width:100%;min-height:42px}
+.quran-audio-status{margin:0;color:var(--muted);font-size:12px;line-height:1.7}
+.quran-audio-player>small{color:var(--muted);font-size:11px;line-height:1.7}
+.quran-audio-player>small a{color:var(--green2)}
+@media(max-width:680px){.quran-audio-player{padding:13px;margin:12px 0 16px;border-radius:13px}.quran-audio-heading h3{font-size:15px}.quran-audio-player audio{min-height:48px}}
+body.night .quran-audio-player{background:var(--paper)}
