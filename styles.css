@@ -221,3 +221,28 @@ body.night .dashboard-tile{background:var(--paper);color:var(--ink)}
 body.night .dashboard-icon{background:#26372e;color:#e2d1a9}
 @media(max-width:680px){.dashboard-section{padding:34px 15px 48px}.dashboard-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-top:18px}.dashboard-tile{min-height:116px;padding:12px 5px;gap:6px;border-radius:10px}.dashboard-icon{width:40px;height:40px;border-radius:12px;font-size:24px}.dashboard-tile strong{font-size:11px}.dashboard-tile small{font-size:9px;line-height:1.5}.footer-contact{gap:8px 12px}}
 @media(max-width:360px){.dashboard-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.dashboard-tile{min-height:112px}.dashboard-tile strong{font-size:12px}}
+
+/* Clean, mobile-first home dashboard */
+.dashboard-section{padding-top:22px;padding-bottom:34px}
+.dashboard-section .section-head{margin-bottom:12px}
+.dashboard-section .section-head h2{margin:5px 0 0;font-size:clamp(24px,3vw,34px)}
+.dashboard-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:16px}
+.dashboard-tile{min-height:112px;padding:14px 10px;gap:9px;border-radius:16px;box-shadow:0 5px 18px rgba(16,47,41,.055);background:var(--paper)}
+.dashboard-icon{width:46px;height:46px;font-size:26px;border-radius:15px}
+.dashboard-tile strong{font-size:13px;line-height:1.4}
+.dashboard-tile small{display:none}
+@media(max-width:680px){
+ .hero{padding-top:28px;padding-bottom:24px}
+ .hero-text h1{font-size:clamp(34px,9vw,48px);line-height:1.25}
+ .hero-text>p{font-size:13px;line-height:1.8;max-width:34em}
+ .hero-art{display:none}
+ .hero-cta{margin-top:16px}
+ .trust{gap:8px;font-size:10px;flex-wrap:wrap}
+ .dashboard-section{padding:22px 16px 30px}
+ .dashboard-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
+ .dashboard-tile{min-height:108px;padding:13px 8px;gap:8px}
+ .dashboard-icon{width:42px;height:42px;font-size:24px}
+ .dashboard-tile strong{font-size:12px}
+ .searchbar{margin-top:14px;margin-bottom:20px}
+}
+@media(max-width:360px){.dashboard-grid{gap:8px}.dashboard-tile{min-height:100px}}
