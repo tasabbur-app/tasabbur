@@ -8,6 +8,100 @@ const list = $('surahList');
 const CSV_PATH = 'data/Quran_text.csv';
 const EXPECTED_AYAT = 6236;
 const LAST_READ_KEY = 'tasabbur_last_read_v2';
+
+const QURAN_AUDIO_RECITERS = [
+  { label: 'عبد الباسط عبد الصمد', aliases: ['عبد الباسط عبد الصمد', 'عبدالباسط عبدالصمد'] },
+  { label: 'محمد صديق المنشاوي', aliases: ['محمد صديق المنشاوي', 'محمد صديق المنشاوى', 'المنشاوي'] },
+  { label: 'محمود خليل الحصري', aliases: ['محمود خليل الحصري', 'محمود خليل الحصرى', 'الحصري'] },
+  { label: 'مشاري العفاسي', aliases: ['مشاري بن راشد العفاسي', 'مشاري العفاسي', 'مشاري'] },
+  { label: 'ماهر المعيقلي', aliases: ['ماهر المعيقلي', 'ماهر المعيقلى'] },
+  { label: 'ياسر الدوسري', aliases: ['ياسر الدوسري', 'ياسر الدوسرى'] }
+];
+let quranAudioChoices = [];
+let selectedQuranAudio = null;
+
+function normalizeArabicName(value) {
+  return String(value || '').toLowerCase()
+    .replace(/[ًٌٍَُِّْـ]/g, '')
+    .replace(/[أإآٱ]/g, 'ا')
+    .replace(/ى/g, 'ي')
+    .replace(/[^\u0600-\u06FFa-z0-9]/g, '');
+}
+
+function updateQuranAudioSource() {
+  const audio = $('quranAudio');
+  const status = $('quranAudioStatus');
+  if (!audio || !status || !selectedQuranAudio) return;
+  const surahNumber = current + 1;
+  if (surahNumber > selectedQuranAudio.surahTotal) {
+    audio.pause();
+    audio.removeAttribute('src');
+    audio.load();
+    status.textContent = 'تسجيل هذه السورة غير متاح لهذا القارئ.';
+    return;
+  }
+  const url = selectedQuranAudio.server + String(surahNumber).padStart(3, '0') + '.mp3';
+  if (audio.dataset.surah !== String(surahNumber) || audio.dataset.reciter !== selectedQuranAudio.label) {
+    audio.pause();
+    audio.src = url;
+    audio.dataset.surah = String(surahNumber);
+    audio.dataset.reciter = selectedQuranAudio.label;
+    audio.load();
+  }
+  status.textContent = 'استمع إلى سورة ' + surahs[current][0] + ' بصوت ' + selectedQuranAudio.label + '.';
+}
+
+async function setupQuranAudio() {
+  const select = $('quranReciter');
+  const status = $('quranAudioStatus');
+  if (!select || !status) return;
+  select.disabled = true;
+  status.textContent = 'جارٍ تحميل قائمة القرّاء والتسجيلات…';
+  try {
+    const response = await fetch('https://mp3quran.net/api/v3/reciters?language=ar');
+    if (!response.ok) throw new Error('تعذر الوصول إلى مصدر القرّاء.');
+    const payload = await response.json();
+    const reciters = Array.isArray(payload.reciters) ? payload.reciters : [];
+    quranAudioChoices = QURAN_AUDIO_RECITERS.map(requested => {
+      const match = reciters.find(reciter => {
+        const name = normalizeArabicName(reciter.name);
+        return requested.aliases.some(alias => name.includes(normalizeArabicName(alias)));
+      });
+      if (!match || !Array.isArray(match.moshaf)) return null;
+      const editions = match.moshaf.filter(item => item && item.server && Number(item.surah_total) >= 114);
+      const hafs = editions.find(item => /حفص|hafs/i.test(item.name || ''));
+      const edition = hafs || editions[0];
+      if (!edition) return null;
+      return {
+        label: requested.label,
+        server: String(edition.server).endsWith('/') ? edition.server : edition.server + '/',
+        surahTotal: Number(edition.surah_total)
+      };
+    }).filter(Boolean);
+
+    select.textContent = '';
+    quranAudioChoices.forEach((choice, index) => {
+      const option = document.createElement('option');
+      option.value = String(index);
+      option.textContent = choice.label;
+      select.appendChild(option);
+    });
+    if (!quranAudioChoices.length) {
+      status.textContent = 'لم نتمكن من تحميل التسجيلات الآن. حاول مرة أخرى لاحقًا.';
+      return;
+    }
+    select.disabled = false;
+    selectedQuranAudio = quranAudioChoices[0];
+    select.addEventListener('change', () => {
+      selectedQuranAudio = quranAudioChoices[Number(select.value)] || quranAudioChoices[0];
+      updateQuranAudioSource();
+    });
+    updateQuranAudioSource();
+  } catch (error) {
+    status.textContent = 'تعذر تحميل قائمة القرّاء. تحقق من اتصال الإنترنت ثم أعد تحميل الصفحة.';
+  }
+}
+
 // Hafs 'an 'Asim division starts sourced from quran-meta/src/lists/HafsLists.ts.
 const JUZ_STARTS = [{"number":1,"id":1,"surah":1,"ayah":1},{"number":2,"id":149,"surah":2,"ayah":142},{"number":3,"id":260,"surah":2,"ayah":253},{"number":4,"id":386,"surah":3,"ayah":93},{"number":5,"id":517,"surah":4,"ayah":24},{"number":6,"id":641,"surah":4,"ayah":148},{"number":7,"id":751,"surah":5,"ayah":82},{"number":8,"id":900,"surah":6,"ayah":111},{"number":9,"id":1042,"surah":7,"ayah":88},{"number":10,"id":1201,"surah":8,"ayah":41},{"number":11,"id":1328,"surah":9,"ayah":93},{"number":12,"id":1479,"surah":11,"ayah":6},{"number":13,"id":1649,"surah":12,"ayah":53},{"number":14,"id":1803,"surah":15,"ayah":1},{"number":15,"id":2030,"surah":17,"ayah":1},{"number":16,"id":2215,"surah":18,"ayah":75},{"number":17,"id":2484,"surah":21,"ayah":1},{"number":18,"id":2674,"surah":23,"ayah":1},{"number":19,"id":2876,"surah":25,"ayah":21},{"number":20,"id":3215,"surah":27,"ayah":56},{"number":21,"id":3386,"surah":29,"ayah":46},{"number":22,"id":3564,"surah":33,"ayah":31},{"number":23,"id":3733,"surah":36,"ayah":28},{"number":24,"id":4090,"surah":39,"ayah":32},{"number":25,"id":4265,"surah":41,"ayah":47},{"number":26,"id":4511,"surah":46,"ayah":1},{"number":27,"id":4706,"surah":51,"ayah":31},{"number":28,"id":5105,"surah":58,"ayah":1},{"number":29,"id":5242,"surah":67,"ayah":1},{"number":30,"id":5673,"surah":78,"ayah":1}];
 const HIZB_STARTS = [{"number":1,"id":1,"surah":1,"ayah":1},{"number":2,"id":82,"surah":2,"ayah":75},{"number":3,"id":149,"surah":2,"ayah":142},{"number":4,"id":210,"surah":2,"ayah":203},{"number":5,"id":260,"surah":2,"ayah":253},{"number":6,"id":308,"surah":3,"ayah":15},{"number":7,"id":386,"surah":3,"ayah":93},{"number":8,"id":464,"surah":3,"ayah":171},{"number":9,"id":517,"surah":4,"ayah":24},{"number":10,"id":581,"surah":4,"ayah":88},{"number":11,"id":641,"surah":4,"ayah":148},{"number":12,"id":696,"surah":5,"ayah":27},{"number":13,"id":751,"surah":5,"ayah":82},{"number":14,"id":825,"surah":6,"ayah":36},{"number":15,"id":900,"surah":6,"ayah":111},{"number":16,"id":955,"surah":7,"ayah":1},{"number":17,"id":1042,"surah":7,"ayah":88},{"number":18,"id":1125,"surah":7,"ayah":171},{"number":19,"id":1201,"surah":8,"ayah":41},{"number":20,"id":1269,"surah":9,"ayah":34},{"number":21,"id":1328,"surah":9,"ayah":93},{"number":22,"id":1390,"surah":10,"ayah":26},{"number":23,"id":1479,"surah":11,"ayah":6},{"number":24,"id":1557,"surah":11,"ayah":84},{"number":25,"id":1649,"surah":12,"ayah":53},{"number":26,"id":1726,"surah":13,"ayah":19},{"number":27,"id":1803,"surah":15,"ayah":1},{"number":28,"id":1952,"surah":16,"ayah":51},{"number":29,"id":2030,"surah":17,"ayah":1},{"number":30,"id":2128,"surah":17,"ayah":99},{"number":31,"id":2215,"surah":18,"ayah":75},{"number":32,"id":2349,"surah":20,"ayah":1},{"number":33,"id":2484,"surah":21,"ayah":1},{"number":34,"id":2596,"surah":22,"ayah":1},{"number":35,"id":2674,"surah":23,"ayah":1},{"number":36,"id":2812,"surah":24,"ayah":21},{"number":37,"id":2876,"surah":25,"ayah":21},{"number":38,"id":3043,"surah":26,"ayah":111},{"number":39,"id":3215,"surah":27,"ayah":56},{"number":40,"id":3303,"surah":28,"ayah":51},{"number":41,"id":3386,"surah":29,"ayah":46},{"number":42,"id":3491,"surah":31,"ayah":22},{"number":43,"id":3564,"surah":33,"ayah":31},{"number":44,"id":3630,"surah":34,"ayah":24},{"number":45,"id":3733,"surah":36,"ayah":28},{"number":46,"id":3933,"surah":37,"ayah":145},{"number":47,"id":4090,"surah":39,"ayah":32},{"number":48,"id":4174,"surah":40,"ayah":41},{"number":49,"id":4265,"surah":41,"ayah":47},{"number":50,"id":4349,"surah":43,"ayah":24},{"number":51,"id":4511,"surah":46,"ayah":1},{"number":52,"id":4601,"surah":48,"ayah":18},{"number":53,"id":4706,"surah":51,"ayah":31},{"number":54,"id":4902,"surah":55,"ayah":1},{"number":55,"id":5105,"surah":58,"ayah":1},{"number":56,"id":5178,"surah":62,"ayah":1},{"number":57,"id":5242,"surah":67,"ayah":1},{"number":58,"id":5448,"surah":72,"ayah":1},{"number":59,"id":5673,"surah":78,"ayah":1},{"number":60,"id":5949,"surah":87,"ayah":1}];
@@ -225,6 +319,7 @@ function selectSurah(i) {
   $('ayahSearch').value = '';
   renderSurahs($('surahFilter').value.trim());
   renderCurrentSurah();
+  updateQuranAudioSource();
 }
 
 async function loadQuranText() {
@@ -257,6 +352,7 @@ async function loadQuranText() {
 renderSurahs();
 renderMultipleBookmarks();
 setupQuranNavigation();
+setupQuranAudio();
 $('surahFilter').addEventListener('input', e => renderSurahs(e.target.value.trim()));
 $('prevSurah').addEventListener('click', () => selectSurah(current - 1));
 $('nextSurah').addEventListener('click', () => selectSurah(current + 1));
