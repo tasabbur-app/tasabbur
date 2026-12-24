@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://tasabbur-app.github.io/tasabbur/sitemap.xml
