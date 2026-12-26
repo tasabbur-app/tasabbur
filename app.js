@@ -718,6 +718,85 @@ function renderPrayerTimes(times){
   item.append(name,time);host.append(item);
  });
 }
+const PRAYER_NOTIFICATIONS_KEY='tasabbur-prayer-notifications-v1';
+let prayerNotificationTimer=null;
+function setPrayerNotificationStatus(message){
+ const el=$('prayerNotificationStatus');if(el)el.textContent=message;
+}
+function schedulePrayerNotification(){
+ if(prayerNotificationTimer){clearTimeout(prayerNotificationTimer);prayerNotificationTimer=null;}
+ let enabled=false;
+ try{enabled=localStorage.getItem(PRAYER_NOTIFICATIONS_KEY)==='on';}catch(error){}
+ if(!enabled||Notification.permission!=='granted'||!prayerSchedule.length)return;
+ const upcoming=prayerSchedule.find(p=>p.date>new Date());
+ if(!upcoming)return;
+ const delay=upcoming.date.getTime()-Date.now();
+ prayerNotificationTimer=setTimeout(async()=>{
+  try{
+   const registration=await navigator.serviceWorker.ready;
+   await registration.showNotification('حان وقت صلاة '+upcoming.name,{
+    body:'حيّ على الصلاة — تَصَبُّر يذكّرك بموعد الصلاة.',
+    icon:'./icons/tasabbur-icon.svg',
+    badge:'./icons/tasabbur-icon.svg',
+    tag:'tasabbur-prayer-'+upcoming.name,
+    renotify:false,
+    dir:'rtl',
+    lang:'ar'
+   });
+   setPrayerNotificationStatus('التنبيهات مفعّلة؛ سيصلك تذكير عند موعد الصلاة القادمة.');
+  }catch(error){
+   setPrayerNotificationStatus('تعذر عرض التنبيه. تأكد من السماح بإشعارات الموقع في المتصفح.');
+  }
+  schedulePrayerNotification();
+ },Math.min(delay,2147483000));
+}
+async function enablePrayerNotifications(){
+ if(!('Notification' in window)){
+  setPrayerNotificationStatus('هذا المتصفح لا يدعم إشعارات الويب.');
+  return;
+ }
+ if(!('serviceWorker' in navigator)){
+  setPrayerNotificationStatus('متصفحك لا يدعم تشغيل إشعارات المنصة.');
+  return;
+ }
+ try{
+  const permission=await Notification.requestPermission();
+  if(permission!=='granted'){
+   setPrayerNotificationStatus(permission==='denied'?'الإشعارات محظورة من إعدادات المتصفح. يمكنك السماح بها من إعدادات الموقع.':'لم يتم منح إذن الإشعارات.');
+   return;
+  }
+  localStorage.setItem(PRAYER_NOTIFICATIONS_KEY,'on');
+  await navigator.serviceWorker.ready;
+  const button=$('prayerNotificationEnable');
+  if(button)button.textContent='إيقاف تنبيهات الصلاة';
+  setPrayerNotificationStatus(prayerSchedule.length?'تم التفعيل. سيصلك تنبيه عند موعد الصلاة القادمة أثناء عمل المنصة.':'تم السماح بالإشعارات؛ حمّل مواقيت الصلاة لتفعيل التذكير.');
+  schedulePrayerNotification();
+ }catch(error){
+  setPrayerNotificationStatus('تعذر تفعيل الإشعارات الآن. حاول مرة أخرى.');
+ }
+}
+function togglePrayerNotifications(){
+ let enabled=false;
+ try{enabled=localStorage.getItem(PRAYER_NOTIFICATIONS_KEY)==='on';}catch(error){}
+ if(enabled){
+  try{localStorage.removeItem(PRAYER_NOTIFICATIONS_KEY);}catch(error){}
+  if(prayerNotificationTimer)clearTimeout(prayerNotificationTimer);
+  prayerNotificationTimer=null;
+  const button=$('prayerNotificationEnable');
+  if(button)button.textContent='تفعيل تنبيهات الصلاة';
+  setPrayerNotificationStatus('تم إيقاف تنبيهات الصلاة.');
+  return;
+ }
+ enablePrayerNotifications();
+}
+$('prayerNotificationEnable')?.addEventListener('click',togglePrayerNotifications);
+try{
+ if(localStorage.getItem(PRAYER_NOTIFICATIONS_KEY)==='on'&&'Notification' in window&&Notification.permission==='granted'){
+  const button=$('prayerNotificationEnable');
+  if(button)button.textContent='إيقاف تنبيهات الصلاة';
+ }
+}catch(error){}
+
 function updatePrayerCountdown(){
  if(!prayerSchedule.length)return;
  const now=new Date();let upcoming=prayerSchedule.find(p=>p.date>now);
@@ -841,6 +920,7 @@ async function loadPrayerTimes(){
   const todayApiDate=data.date?.gregorian?.date||targetDate;
   const today=scheduleFor(data,todayApiDate);
   prayerSchedule=today.filter(p=>p.date>new Date());
+   schedulePrayerNotification();
   if(!prayerSchedule.length){
    const tomorrowDate=apiDateInTimezone(tz,1);
    const tomorrow=await fetchPrayerDay(city,country,method,tomorrowDate);
