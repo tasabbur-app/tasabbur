@@ -747,7 +747,7 @@ function schedulePrayerNotification(){
   }catch(error){
    setPrayerNotificationStatus('تعذر عرض التنبيه. تأكد من السماح بإشعارات الموقع في المتصفح.');
   }
-  schedulePrayerNotification();
+  await loadPrayerTimes();
  },Math.min(delay,2147483000));
 }
 async function enablePrayerNotifications(){
