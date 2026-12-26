@@ -166,6 +166,7 @@ body.night .quran-navigation{background:#1c3027;border-color:#34473d}
 .prayer-location input{width:100%;padding:11px 13px;border:1px solid var(--line);border-radius:7px;background:transparent;color:var(--ink);font:13px Cairo}
 .prayer-location button{border:0;border-radius:7px;background:var(--green);color:#fff;padding:11px 18px;font:12px Cairo;cursor:pointer}
 .prayer-status{font-size:11px;color:var(--muted);margin:15px 0}
+.prayer-notifications{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:12px 0 18px}.prayer-notifications button{border:1px solid var(--green);border-radius:7px;background:transparent;color:var(--green);padding:9px 15px;font:12px Cairo;cursor:pointer;min-height:40px}.prayer-notifications small{font-size:11px;color:var(--muted);line-height:1.8}body.night .prayer-notifications button{color:#d7c18b;border-color:#d7c18b}@media(max-width:680px){.prayer-notifications{align-items:stretch;flex-direction:column}.prayer-notifications button{width:100%}}
 .prayer-next{display:flex;align-items:center;gap:15px;flex-wrap:wrap;padding:17px 20px;background:var(--soft);border-radius:9px;margin:15px 0}
 .prayer-next small{color:var(--muted)}.prayer-next strong{font-size:19px;color:var(--green)}.prayer-next span{font-size:17px;font-weight:700;direction:ltr;color:var(--gold)}
 .prayer-times{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0}
